@@ -1,5 +1,50 @@
 [
   {
+    "id": "auto-1798189732907-1",
+    "category": "API Testing",
+    "collocation": "contract testing",
+    "ipa": "/ˈkɒntrækt ˈtestɪŋ/",
+    "meaning": "Kiểm thử hợp đồng (đảm bảo tính tương thích giữa service tiêu thụ và cung cấp)",
+    "example": "To prevent breaking changes in our microservices, we implemented contract testing using Pact. This ensures that consumer expectations align with the producer's API responses before deployment.",
+    "commonMistake": "Gọi là 'interface testing' -> Dùng 'contract testing' để chỉ rõ việc kiểm thử thỏa thuận cấu trúc JSON/XML giữa microservices."
+  },
+  {
+    "id": "auto-1798189732907-2",
+    "category": "CI/CD & Pipeline Stability",
+    "collocation": "flaky test mitigation",
+    "ipa": "/ˈfleɪki test ˌmɪtɪˈɡeɪʃn/",
+    "meaning": "Giảm thiểu test không ổn định (chập chờn lúc pass lúc fail)",
+    "example": "My primary focus in the CI/CD pipeline was flaky test mitigation. We quarantined unstable UI tests and added smart retries for network-dependent API assertions.",
+    "commonMistake": "Nói 'fixing unstable tests' -> Dùng 'flaky test mitigation' để nghe chuyên nghiệp và mang tính quản lý hơn."
+  },
+  {
+    "id": "auto-1798189732907-3",
+    "category": "Test Architecture & Maintainability",
+    "collocation": "page object decoupling",
+    "ipa": "/peɪdʒ ˈɒbdʒɪkt diːˈkʌplɪŋ/",
+    "meaning": "Tách rời đối tượng trang (tách biệt logic UI khỏi kịch bản test)",
+    "example": "We improved maintainability by enforcing page object decoupling. Test scripts only call business methods, while locators and element interactions are fully encapsulated.",
+    "commonMistake": "Dùng 'separating page objects' -> Dùng 'page object decoupling' để nhấn mạnh thiết kế kiến trúc sạch."
+  },
+  {
+    "id": "auto-1798189732907-4",
+    "category": "Test Data & Mocking",
+    "collocation": "ephemeral test environment",
+    "ipa": "/ɪˈfemərəl test ɪnˈvaɪrənmənt/",
+    "meaning": "Môi trường kiểm thử phù du/tạm thời (tự động tạo và hủy sau khi chạy)",
+    "example": "Instead of sharing a staging server, our pipeline spins up an ephemeral test environment for every pull request using Docker containers.",
+    "commonMistake": "Nói 'temporary test environment' -> Dùng 'ephemeral test environment' để thể hiện trình độ kỹ thuật cao."
+  },
+  {
+    "id": "auto-1798189732907-5",
+    "category": "Root-Cause Analysis",
+    "collocation": "downstream failure propagation",
+    "ipa": "/ˈdaʊnstriːm ˈfeɪljər ˌprɒpəˈɡeɪʃn/",
+    "meaning": "Sự lan truyền lỗi hạ lưu (một lỗi ở tầng trên gây sập các test ở tầng dưới/sau)",
+    "example": "During root-cause analysis, I noticed that authentication service timeout caused downstream failure propagation across fifty dependent integration tests.",
+    "commonMistake": "Nói 'errors spreading to other tests' -> Dùng 'downstream failure propagation' để phân tích sâu sắc hơn."
+  },
+  {
     "id": "seed-1",
     "category": "Shift-left testing",
     "collocation": "Shift testing left",
