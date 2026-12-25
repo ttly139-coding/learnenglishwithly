@@ -33,7 +33,6 @@
     .transform-style-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); }
     .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .rotate-y-180 { transform: rotateY(180deg); }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 9999px; }
@@ -62,6 +61,17 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Cloud Sync Status & Google Auth -->
+        <div id="sync-status" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium" title="Trạng thái đồng bộ Firestore">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="sync-label">Local</span>
+        </div>
+
+        <button id="auth-btn" onclick="handleAuthClick()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition whitespace-nowrap" title="Đăng nhập Google để đồng bộ realtime">
+          <span>☁️</span>
+          <span id="auth-label">Đăng nhập</span>
+        </button>
+
         <!-- Streak badge -->
         <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-semibold border border-amber-200/60 dark:border-amber-500/20" title="Chuỗi ngày học liên tiếp">
           <span>🔥</span>
@@ -289,10 +299,7 @@
           <p id="quiz-hint" class="text-xs text-slate-500 dark:text-slate-400 italic"></p>
         </div>
 
-        <!-- Options -->
         <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2"></div>
-
-        <!-- Feedback -->
         <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm"></div>
 
         <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -345,7 +352,6 @@
           <p id="pr-sample" class="text-sm leading-relaxed text-slate-800 dark:text-slate-200"></p>
         </div>
 
-        <!-- Saved sentences for this term -->
         <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
           <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Lịch sử câu bạn đã viết cho cụm này</h4>
           <div id="pr-history" class="space-y-2 text-sm text-slate-600 dark:text-slate-300"></div>
@@ -357,9 +363,15 @@
     <section id="tab-library" class="tab-panel hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <input type="text" id="lib-search" oninput="renderLibrary()" placeholder="🔍 Tìm collocation, nghĩa tiếng Việt..." class="w-full sm:max-w-sm px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
-        <button onclick="exportData()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition">
-          ⬇️ Xuất sao lưu JSON
-        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="document.getElementById('import-backup-file').click()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition">
+            ⬆️ Nhập sao lưu JSON
+          </button>
+          <input type="file" id="import-backup-file" accept=".json,application/json" class="hidden" onchange="importBackupFile(event)">
+          <button onclick="exportData()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition">
+            ⬇️ Xuất sao lưu JSON
+          </button>
+        </div>
       </div>
       <div id="lib-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
@@ -411,315 +423,39 @@
 
   <script>
     // =========================================================================
-    // 1. DỮ LIỆU GỐC 30 COLLOCATIONS (6 NGÀY ĐÃ HỌC)
+    // 1. DỮ LIỆU GỐC 30 COLLOCATIONS
     // =========================================================================
     const INITIAL_DATA = [
-      // Day 1
-      {
-        id: 'c1',
-        term: 'Shift testing left',
-        ipa: '/ʃɪft ˈtestɪŋ left/',
-        tag: 'Shift-left testing',
-        meaning: 'Đưa việc kiểm thử lên sớm hơn trong quy trình phát triển (ngay từ khâu làm rõ yêu cầu hoặc code review).',
-        example: 'In my previous project, we decided to shift testing left by involving QAs during the grooming and design phases. By writing API contract tests before the UI was ready, we caught requirement gaps early and reduced rework by about 30%.',
-        mistake: 'Sai: "We do shift left test early." → Đúng: "We shift testing left to catch bugs early."',
-        question: 'How do you apply shift-left testing in your daily workflow?'
-      },
-      {
-        id: 'c2',
-        term: 'Validate the response schema',
-        ipa: '/ˈvælɪdeɪt ðə rɪˈspɒns ˈskiːmə/',
-        tag: 'API testing',
-        meaning: 'Kiểm tra/xác thực cấu trúc dữ liệu trả về của API (kiểu dữ liệu, trường bắt buộc, format JSON) có khớp với đặc tả hay không.',
-        example: 'Beyond checking status codes like 200 or 400, I always validate the response schema in my automated API suites. This ensures that if a backend dev accidentally changes a field type from integer to string, our pipeline catches it immediately.',
-        mistake: 'Sai: "I check the response structure correct or not." → Đúng: "I validate the response schema against the OpenAPI/Swagger specification."',
-        question: 'What do you verify in an automated API test besides the HTTP status code?'
-      },
-      {
-        id: 'c3',
-        term: 'Pinpoint the root cause',
-        ipa: '/ˈpɪnpɔɪnt ðə ruːt kɔːz/',
-        tag: 'Root-cause analysis',
-        meaning: 'Xác định chính xác nguyên nhân gốc rễ gây ra lỗi.',
-        example: "When a regression suite fails overnight, I don't just rerun it. I check the trace logs, network requests, and recent commits to pinpoint the root cause—whether it's an actual app bug, an environment glitch, or a flaky test.",
-        mistake: 'Sai: "Find out the main reason of the bug." → Đúng: "Pinpoint the root cause of the defect/failure."',
-        question: 'How do you investigate a failed test run from the nightly CI pipeline?'
-      },
-      {
-        id: 'c4',
-        term: 'Seed test data',
-        ipa: '/siːd test ˈdeɪtə/',
-        tag: 'Test data & mocking',
-        meaning: 'Tạo sẵn / bơm dữ liệu kiểm thử mẫu vào database hoặc hệ thống thông qua API/script trước khi chạy test.',
-        example: 'To keep our UI tests independent and fast, we use API calls to seed test data right before each test runs and clean it up afterward. This avoids relying on shared static accounts that often get corrupted.',
-        mistake: 'Sai: "Make data for testing before run." → Đúng: "Seed test data programmatically before test execution."',
-        question: 'How do you manage test data so your automated tests stay reliable?'
-      },
-      {
-        id: 'c5',
-        term: 'Align on quality gates',
-        ipa: '/əˈlaɪn ɒn ˈkwɒləti ɡeɪts/',
-        tag: 'Behavioral/Stakeholder communication',
-        meaning: 'Thống nhất với các bên liên quan (Dev, PM, DevOps) về các tiêu chí chất lượng bắt buộc phải đạt trước khi merge code hoặc release.',
-        example: 'Before setting up our CI/CD pipeline, I worked with the tech lead and PM to align on quality gates. We agreed that any PR must pass unit tests, core API checks, and have zero critical SonarQube issues before merging.',
-        mistake: 'Sai: "Agree together about rules to release." → Đúng: "Align on quality gates for merging and releasing."',
-        question: 'How do you collaborate with DevOps and Developers to enforce quality in CI/CD?'
-      },
-      // Day 2
-      {
-        id: 'c6',
-        term: 'Decouple tests from the UI',
-        ipa: '/diːˈkʌpəl tests frəm ðə ˌjuːˈaɪ/',
-        tag: 'Test architecture',
-        meaning: 'Tách rời logic kiểm thử khỏi giao diện người dùng (dùng API setup dữ liệu/login thay vì click toàn bộ qua UI).',
-        example: 'To make our regression suite faster, I decoupled tests from the UI wherever possible. Instead of clicking through the login and checkout screens for setup, we authenticate and prepare state via API calls.',
-        mistake: 'Sai: "Separate test and UI so it runs faster." → Đúng: "Decouple tests from the UI to improve execution speed and maintainability."',
-        question: 'How do you keep your end-to-end UI test suite fast as the application grows?'
-      },
-      {
-        id: 'c7',
-        term: 'Quarantine flaky tests',
-        ipa: '/ˈkwɒrəntiːn ˈfleɪki tests/',
-        tag: 'CI/CD & pipeline stability',
-        meaning: 'Cách ly tạm thời các test case chập chờn ra khỏi pipeline chính để không chặn release, trong khi vẫn theo dõi để sửa.',
-        example: "If a test fails intermittently and blocks deployments, I immediately quarantine flaky tests into a separate non-blocking job and create a ticket to fix it within the sprint. This keeps our main CI pipeline trustworthy.",
-        mistake: 'Sai: "Disable unstable test and forget it." → Đúng: "Quarantine flaky tests in a separate job until they are stabilized."',
-        question: 'How do you handle flaky tests that keep breaking the CI/CD pipeline?'
-      },
-      {
-        id: 'c8',
-        term: 'Mock external dependencies',
-        ipa: '/mɒk ɪkˈstɜːnəl dɪˈpendənsiz/',
-        tag: 'Test data & mocking',
-        meaning: 'Giả lập các dịch vụ/hệ thống bên thứ ba (cổng thanh toán, SMS/email) để kiểm thử cô lập, tránh lỗi do hệ thống ngoài sập.',
-        example: 'In our staging environment, third-party payment gateways were often unstable. To avoid false negatives, I worked with developers to mock external dependencies at the network level so we could reliably test success and timeout scenarios.',
-        mistake: 'Sai: "Make fake API for third party." → Đúng: "Mock external dependencies to simulate edge cases and error responses."',
-        question: 'What do you do when third-party APIs are unstable in your testing environment?'
-      },
-      {
-        id: 'c9',
-        term: 'Verify backward compatibility',
-        ipa: '/ˈverɪfaɪ ˈbækwəd kəmˌpætəˈbɪləti/',
-        tag: 'API testing',
-        meaning: 'Kiểm tra xem phiên bản API/hệ thống mới có còn hoạt động tốt với các phiên bản ứng dụng/client cũ hay không.',
-        example: 'Whenever the backend team releases a new version of a core endpoint, I verify backward compatibility by running automated contract tests against the older mobile app versions still in production.',
-        mistake: 'Sai: "Check old version still works with new API." → Đúng: "Verify backward compatibility to prevent breaking existing clients."',
-        question: 'How do you test API versioning changes without breaking existing users?'
-      },
-      {
-        id: 'c10',
-        term: 'Prioritize test coverage by risk',
-        ipa: '/praɪˈɒrətaɪz test ˈkʌvərɪdʒ baɪ rɪsk/',
-        tag: 'Behavioral/Stakeholder communication',
-        meaning: 'Ưu tiên độ bao phủ kiểm thử dựa trên mức độ rủi ro kinh doanh (tập trung tự động hóa luồng quan trọng trước).',
-        example: "With tight deadlines, we can't automate everything. I collaborate with the PM and devs to prioritize test coverage by risk, ensuring that revenue-critical flows and high-defect modules are automated first.",
-        mistake: 'Sai: "Choose important tests to automate first." → Đúng: "Prioritize test coverage by risk and business impact."',
-        question: 'How do you decide which test cases should be automated first?'
-      },
-      // Day 3
-      {
-        id: 'c11',
-        term: 'Enforce idempotency',
-        ipa: '/ɪnˈfɔːs ˌaɪdəmˈpəʊtənsi/',
-        tag: 'API testing',
-        meaning: 'Đảm bảo tính lũy đẳng/bất biến của API (gửi cùng request nhiều lần thì hệ thống vẫn chỉ xử lý 1 lần, không tạo trùng dữ liệu).',
-        example: 'In payment APIs, retrying a request should not trigger duplicate transactions. In my automated API tests, I verify that the backend enforces idempotency by sending the same request with an identical key multiple times.',
-        mistake: 'Sai: "Test if API does not create double data." → Đúng: "Verify that the endpoint enforces idempotency on repeated requests."',
-        question: 'How would you test a payment or order creation API for network retry issues?'
-      },
-      {
-        id: 'c12',
-        term: 'Run tests in parallel',
-        ipa: '/rʌn tests ɪn ˈpærəlel/',
-        tag: 'CI/CD & pipeline stability',
-        meaning: 'Chạy song song nhiều test case/spec cùng lúc trên nhiều worker hoặc container để rút ngắn thời gian pipeline.',
-        example: 'Our regression suite used to take over 40 minutes sequentially. By making our tests stateless and configuring the CI pipeline to run tests in parallel across four shards, we cut execution time down to under 10 minutes.',
-        mistake: 'Sai: "Run many tests at the same time to faster." → Đúng: "Run tests in parallel across multiple workers/shards to speed up feedback."',
-        question: 'How do you reduce the execution time of a large regression suite?'
-      },
-      {
-        id: 'c13',
-        term: 'Reproduce the defect consistently',
-        ipa: '/ˌriːprəˈdjuːs ðə ˈdiːfekt kənˈsɪstəntli/',
-        tag: 'Root-cause analysis',
-        meaning: 'Tái hiện lại lỗi một cách ổn định, lặp đi lặp lại được trước khi chuyển cho dev sửa.',
-        example: 'Before escalating an intermittent issue to developers, I capture the exact environment state, network payload, and user steps to reproduce the defect consistently. That saves a lot of back-and-forth.',
-        mistake: 'Sai: "Make the bug happen again every time." → Đúng: "Reproduce the defect consistently with clear steps and logs."',
-        question: 'What steps do you take before reporting an intermittent bug to developers?'
-      },
-      {
-        id: 'c14',
-        term: 'Ensure test isolation',
-        ipa: '/ɪnˈʃʊər test ˌaɪsəˈleɪʃən/',
-        tag: 'Test architecture',
-        meaning: 'Đảm bảo tính độc lập/cô lập giữa các test case (test này không phụ thuộc kết quả hay dữ liệu rác của test khác).',
-        example: 'When designing an automation framework, my top rule is to ensure test isolation. Every test creates its own fresh state and cleans up afterward, so one failing test never causes cascading failures.',
-        mistake: 'Sai: "Make sure tests do not affect each other." → Đúng: "Ensure test isolation so tests can run independently in any order."',
-        question: 'What are the key design principles of a maintainable test automation framework?'
-      },
-      {
-        id: 'c15',
-        term: 'Bridge the gap between QA and Dev',
-        ipa: '/brɪdʒ ðə ɡæp bɪˈtwiːn ˌkjuːˈeɪ ənd dev/',
-        tag: 'Shift-left testing',
-        meaning: 'Thu hẹp khoảng cách, tăng sự phối hợp giữa QA và lập trình viên để cùng sở hữu chất lượng sản phẩm.',
-        example: 'In my last role, I tried to bridge the gap between QA and Dev by pairing with developers on integration test scenarios and sharing clear debugging logs directly in pull requests.',
-        mistake: 'Sai: "Help QA and Dev talk better together." → Đúng: "Bridge the gap between QA and Dev to build shared ownership of quality."',
-        question: 'How do you foster good collaboration between QA engineers and developers?'
-      },
-      // Day 4
-      {
-        id: 'c16',
-        term: 'Catch regressions early',
-        ipa: '/kætʃ rɪˈɡreʃənz ˈɜːli/',
-        tag: 'CI/CD & pipeline stability',
-        meaning: 'Phát hiện sớm các lỗi hồi quy (tính năng cũ bị hỏng do thay đổi code mới) ngay từ giai đoạn PR/CI.',
-        example: 'By running a targeted smoke and API suite on every pull request, we catch regressions early before the code even gets merged into the main branch. This keeps staging stable.',
-        mistake: 'Sai: "Find old bugs that come back early." → Đúng: "Catch regressions early during the PR or CI stage."',
-        question: 'Why is it valuable to run automated checks on every pull request?'
-      },
-      {
-        id: 'c17',
-        term: 'Verify edge cases and negative scenarios',
-        ipa: '/ˈverɪfaɪ edʒ ˈkeɪsɪz ənd ˈneɡətɪv sɪˈnɑːriəʊz/',
-        tag: 'API testing',
-        meaning: 'Kiểm tra các trường hợp biên và kịch bản lỗi (dữ liệu sai, hết hạn token, payload rỗng, mất mạng).',
-        example: 'Happy paths rarely catch production bugs. In my automated tests, I always verify edge cases and negative scenarios—like expired tokens or empty payloads—to make sure the system fails gracefully.',
-        mistake: 'Sai: "Test bad cases and strange data." → Đúng: "Verify edge cases and negative scenarios to ensure graceful error handling."',
-        question: 'How do you design thorough test cases beyond the happy path?'
-      },
-      {
-        id: 'c18',
-        term: 'Use resilient locator strategies',
-        ipa: '/juːz rɪˈzɪliənt ləʊˈkeɪtər ˈstrætədʒiz/',
-        tag: 'Test architecture',
-        meaning: 'Sử dụng chiến lược định vị phần tử UI bền vững (ưu tiên data-testid, role/label thay vì XPath dài).',
-        example: "UI tests often break because of brittle XPaths. To reduce maintenance, I use resilient locator strategies—such as accessibility roles and dedicated test IDs—so small layout updates don't trigger false failures.",
-        mistake: 'Sai: "Choose good selectors that do not break easily." → Đúng: "Use resilient locator strategies to minimize test maintenance."',
-        question: 'How do you prevent UI tests from breaking whenever frontend styling changes?'
-      },
-      {
-        id: 'c19',
-        term: 'Simulate network throttling',
-        ipa: '/ˈsɪmjuleɪt ˈnetwɜːk ˈθrɒtlɪŋ/',
-        tag: 'Test data & mocking',
-        meaning: 'Giả lập tình trạng mạng chậm, chập chờn hoặc độ trễ cao để kiểm tra loading, timeout và retry.',
-        example: 'Since many users access our app on unstable mobile networks, I simulate network throttling in our automated UI and API tests to catch race conditions and poor timeout handling.',
-        mistake: 'Sai: "Fake slow internet to test app." → Đúng: "Simulate network throttling to test app resilience under slow connections."',
-        question: 'How do you test how your application behaves on slow mobile networks?'
-      },
-      {
-        id: 'c20',
-        term: 'Advocate for quality across the team',
-        ipa: '/ˈædvəkeɪt fər ˈkwɒləti əˈkrɒs ðə tiːm/',
-        tag: 'Behavioral/Stakeholder communication',
-        meaning: 'Thúc đẩy tư duy đặt chất lượng lên hàng đầu cho cả nhóm (không coi chất lượng là việc riêng của QA).',
-        example: "As a QA engineer, my job isn't just writing scripts—I advocate for quality across the team. I share test reports transparently and highlight recurring defect patterns in retrospectives.",
-        mistake: 'Sai: "Tell everyone to care more about quality." → Đúng: "Advocate for quality across the team through clear metrics and collaboration."',
-        question: 'What does quality ownership mean to you in an Agile team?'
-      },
-      // Day 5
-      {
-        id: 'c21',
-        term: 'Follow the testing pyramid',
-        ipa: '/ˈfɒləʊ ðə ˈtestɪŋ ˈpɪrəmɪd/',
-        tag: 'Test architecture',
-        meaning: 'Tuân thủ mô hình kim tự tháp kiểm thử (nhiều unit test, vừa đủ API test, ít E2E UI test) để tối ưu tốc độ.',
-        example: 'We follow the testing pyramid to keep our feedback loop fast. We push most business logic checks down to the unit and API layers, and reserve UI automation strictly for critical journeys.',
-        mistake: 'Sai: "Do many API test and less UI test like pyramid." → Đúng: "Follow the testing pyramid to balance test speed, cost, and coverage."',
-        question: 'How do you decide what to automate at the unit, API, and UI levels?'
-      },
-      {
-        id: 'c22',
-        term: 'Triage failed builds',
-        ipa: '/ˈtriːɑːʒ feɪld bɪldz/',
-        tag: 'CI/CD & pipeline stability',
-        meaning: 'Phân loại và xử lý nhanh các bản build/pipeline bị fail (lỗi code, môi trường hay flaky test).',
-        example: 'Every morning, I take turns with my team to triage failed builds from the nightly run. Using trace logs and screenshots, we quickly tag each failure so developers get actionable feedback immediately.',
-        mistake: 'Sai: "Check failed pipeline and divide bugs to people." → Đúng: "Triage failed builds quickly to separate real defects from environment noise."',
-        question: 'What is your morning routine when reviewing nightly automation results?'
-      },
-      {
-        id: 'c23',
-        term: 'Assert on HTTP status codes and headers',
-        ipa: '/əˈsɜːt ɒn ˌeɪtʃtiːtiːˈpiː ˈsteɪtəs kəʊdz ənd ˈhedəz/',
-        tag: 'API testing',
-        meaning: 'Đặt điều kiện kiểm chứng không chỉ trên JSON body mà cả mã HTTP status và các header quan trọng.',
-        example: "In my automated API suites, I don't just check the body payload—I also assert on HTTP status codes and headers. This catches subtle issues like wrong authorization codes or incorrect caching behavior.",
-        mistake: 'Sai: "Check if status code and header is right." → Đúng: "Assert on HTTP status codes and headers as part of API verification."',
-        question: 'What assertions do you typically include in your API automation tests?'
-      },
-      {
-        id: 'c24',
-        term: 'Clean up test artifacts',
-        ipa: '/kliːn ʌp test ˈɑːtɪfækts/',
-        tag: 'Test data & mocking',
-        meaning: 'Dọn dẹp dữ liệu rác, tài khoản tạm, bản ghi database sinh ra sau khi chạy test để môi trường sạch sẽ.',
-        example: 'To prevent our staging database from bloating and causing false failures, we automatically clean up test artifacts in an after-hook or via scheduled teardown scripts once the suite finishes.',
-        mistake: 'Sai: "Delete garbage data after test finish." → Đúng: "Clean up test artifacts after each test run to keep the environment stable."',
-        question: 'How do you keep your staging database clean when running automated tests daily?'
-      },
-      {
-        id: 'c25',
-        term: 'Push back on unrealistic deadlines',
-        ipa: '/pʊʃ bæk ɒn ˌʌnrɪəˈlɪstɪk ˈdedlaɪnz/',
-        tag: 'Behavioral/Stakeholder communication',
-        meaning: 'Từ chối khéo léo/thương lượng lại khi gặp deadline quá gấp không đủ thời gian đảm bảo chất lượng.',
-        example: 'When a stakeholder asks to skip regression testing to hit a launch date, I politely push back on unrealistic deadlines by presenting risk data and proposing a risk-based test plan instead.',
-        mistake: 'Sai: "Refuse the PM when deadline is too short." → Đúng: "Push back on unrealistic deadlines with data and propose alternatives."',
-        question: 'Tell me about a time you had to push back on a release due to quality concerns.'
-      },
-      // Day 6
-      {
-        id: 'c26',
-        term: 'Automate the smoke suite',
-        ipa: '/ˈɔːtəmeɪt ðə sməʊk swiːt/',
-        tag: 'CI/CD & pipeline stability',
-        meaning: 'Tự động hóa bộ kiểm thử khói (các luồng cốt lõi nhất) để kiểm tra sức khỏe bản build ngay sau deploy.',
-        example: 'Whenever we start automation on a new project, my first step is to automate the smoke suite and hook it into the deployment pipeline so the team knows within five minutes if core flows are healthy.',
-        mistake: 'Sai: "Make automation for smoke test suit." → Đúng: "Automate the smoke suite (đọc suite là /swiːt/)."',
-        question: 'What is the very first thing you automate on a brand new project?'
-      },
-      {
-        id: 'c27',
-        term: 'Eliminate hardcoded waits',
-        ipa: '/ɪˈlɪmɪneɪt ˌhɑːdˈkəʊdɪd weɪts/',
-        tag: 'Test architecture',
-        meaning: 'Loại bỏ hoàn toàn các lệnh chờ cứng theo thời gian (sleep) và thay bằng chờ động theo điều kiện.',
-        example: 'A major reason our legacy tests were flaky and slow was excessive sleep commands. I refactored the framework to eliminate hardcoded waits and replaced them with explicit condition-based waits.',
-        mistake: 'Sai: "Remove fixed time wait like sleep." → Đúng: "Eliminate hardcoded waits in favor of dynamic or explicit waits."',
-        question: 'How do you deal with timing issues and race conditions in UI automation?'
-      },
-      {
-        id: 'c28',
-        term: 'Isolate the failing component',
-        ipa: '/ˈaɪsəleɪt ðə ˈfeɪlɪŋ kəmˈpəʊnənt/',
-        tag: 'Root-cause analysis',
-        meaning: 'Khoanh vùng thành phần gây lỗi (frontend UI, API gateway, backend hay database) thay vì đoán mò.',
-        example: "When an end-to-end test fails, I use browser DevTools and direct API requests to isolate the failing component. If the API returns a 500 error in Postman, I immediately know it's a backend issue.",
-        mistake: 'Sai: "Find which part is broken." → Đúng: "Isolate the failing component before logging the defect."',
-        question: 'How do you determine whether a bug belongs to frontend or backend?'
-      },
-      {
-        id: 'c29',
-        term: 'Generate dynamic test data',
-        ipa: '/ˈdʒenəreɪt daɪˈnæmɪk test ˈdeɪtə/',
-        tag: 'Test data & mocking',
-        meaning: 'Tự động sinh dữ liệu kiểm thử ngẫu nhiên/duy nhất (Faker) mỗi lần chạy để tránh trùng lặp dữ liệu.',
-        example: 'Instead of reusing static emails that fail on the second run, I generate dynamic test data using libraries like Faker. This guarantees every test run gets fresh, unique inputs.',
-        mistake: 'Sai: "Create random data every time test run." → Đúng: "Generate dynamic test data to prevent duplicate-data conflicts."',
-        question: 'How do you avoid unique-constraint errors when running tests multiple times?'
-      },
-      {
-        id: 'c30',
-        term: 'Translate technical risks into business impact',
-        ipa: '/trænsˈleɪt ˈteknɪkəl rɪsks ˈɪntə ˈbɪznəs ˈɪmpækt/',
-        tag: 'Behavioral/Stakeholder communication',
-        meaning: 'Diễn giải rủi ro kỹ thuật sang tác động kinh doanh dễ hiểu khi báo cáo cho PM hoặc lãnh đạo.',
-        example: 'When communicating with product stakeholders, I always translate technical risks into business impact. Instead of just saying a webhook failed, I explain that customers could be charged twice.',
-        mistake: 'Sai: "Explain tech bugs easily for PM." → Đúng: "Translate technical risks into business impact for non-technical stakeholders."',
-        question: 'How do you explain a critical technical defect to a non-technical stakeholder?'
-      }
+      { id: 'c1', term: 'Shift testing left', ipa: '/ʃɪft ˈtestɪŋ left/', tag: 'Shift-left testing', meaning: 'Đưa việc kiểm thử lên sớm hơn trong quy trình phát triển (ngay từ khâu làm rõ yêu cầu hoặc code review).', example: 'In my previous project, we decided to shift testing left by involving QAs during the grooming and design phases. By writing API contract tests before the UI was ready, we caught requirement gaps early and reduced rework by about 30%.', mistake: 'Sai: "We do shift left test early." → Đúng: "We shift testing left to catch bugs early."', question: 'How do you apply shift-left testing in your daily workflow?' },
+      { id: 'c2', term: 'Validate the response schema', ipa: '/ˈvælɪdeɪt ðə rɪˈspɒns ˈskiːmə/', tag: 'API testing', meaning: 'Kiểm tra/xác thực cấu trúc dữ liệu trả về của API (kiểu dữ liệu, trường bắt buộc, format JSON) có khớp với đặc tả hay không.', example: 'Beyond checking status codes like 200 or 400, I always validate the response schema in my automated API suites. This ensures that if a backend dev accidentally changes a field type from integer to string, our pipeline catches it immediately.', mistake: 'Sai: "I check the response structure correct or not." → Đúng: "I validate the response schema against the OpenAPI/Swagger specification."', question: 'What do you verify in an automated API test besides the HTTP status code?' },
+      { id: 'c3', term: 'Pinpoint the root cause', ipa: '/ˈpɪnpɔɪnt ðə ruːt kɔːz/', tag: 'Root-cause analysis', meaning: 'Xác định chính xác nguyên nhân gốc rễ gây ra lỗi.', example: "When a regression suite fails overnight, I don't just rerun it. I check the trace logs, network requests, and recent commits to pinpoint the root cause—whether it's an actual app bug, an environment glitch, or a flaky test.", mistake: 'Sai: "Find out the main reason of the bug." → Đúng: "Pinpoint the root cause of the defect/failure."', question: 'How do you investigate a failed test run from the nightly CI pipeline?' },
+      { id: 'c4', term: 'Seed test data', ipa: '/siːd test ˈdeɪtə/', tag: 'Test data & mocking', meaning: 'Tạo sẵn / bơm dữ liệu kiểm thử mẫu vào database hoặc hệ thống thông qua API/script trước khi chạy test.', example: 'To keep our UI tests independent and fast, we use API calls to seed test data right before each test runs and clean it up afterward. This avoids relying on shared static accounts that often get corrupted.', mistake: 'Sai: "Make data for testing before run." → Đúng: "Seed test data programmatically before test execution."', question: 'How do you manage test data so your automated tests stay reliable?' },
+      { id: 'c5', term: 'Align on quality gates', ipa: '/əˈlaɪn ɒn ˈkwɒləti ɡeɪts/', tag: 'Behavioral/Stakeholder communication', meaning: 'Thống nhất với các bên liên quan (Dev, PM, DevOps) về các tiêu chí chất lượng bắt buộc phải đạt trước khi merge code hoặc release.', example: 'Before setting up our CI/CD pipeline, I worked with the tech lead and PM to align on quality gates. We agreed that any PR must pass unit tests, core API checks, and have zero critical SonarQube issues before merging.', mistake: 'Sai: "Agree together about rules to release." → Đúng: "Align on quality gates for merging and releasing."', question: 'How do you collaborate with DevOps and Developers to enforce quality in CI/CD?' },
+      { id: 'c6', term: 'Decouple tests from the UI', ipa: '/diːˈkʌpəl tests frəm ðə ˌjuːˈaɪ/', tag: 'Test architecture', meaning: 'Tách rời logic kiểm thử khỏi giao diện người dùng (dùng API setup dữ liệu/login thay vì click toàn bộ qua UI).', example: 'To make our regression suite faster, I decoupled tests from the UI wherever possible. Instead of clicking through the login and checkout screens for setup, we authenticate and prepare state via API calls.', mistake: 'Sai: "Separate test and UI so it runs faster." → Đúng: "Decouple tests from the UI to improve execution speed and maintainability."', question: 'How do you keep your end-to-end UI test suite fast as the application grows?' },
+      { id: 'c7', term: 'Quarantine flaky tests', ipa: '/ˈkwɒrəntiːn ˈfleɪki tests/', tag: 'CI/CD & pipeline stability', meaning: 'Cách ly tạm thời các test case chập chờn ra khỏi pipeline chính để không chặn release, trong khi vẫn theo dõi để sửa.', example: "If a test fails intermittently and blocks deployments, I immediately quarantine flaky tests into a separate non-blocking job and create a ticket to fix it within the sprint. This keeps our main CI pipeline trustworthy.", mistake: 'Sai: "Disable unstable test and forget it." → Đúng: "Quarantine flaky tests in a separate job until they are stabilized."', question: 'How do you handle flaky tests that keep breaking the CI/CD pipeline?' },
+      { id: 'c8', term: 'Mock external dependencies', ipa: '/mɒk ɪkˈstɜːnəl dɪˈpendənsiz/', tag: 'Test data & mocking', meaning: 'Giả lập các dịch vụ/hệ thống bên thứ ba (cổng thanh toán, SMS/email) để kiểm thử cô lập, tránh lỗi do hệ thống ngoài sập.', example: 'In our staging environment, third-party payment gateways were often unstable. To avoid false negatives, I worked with developers to mock external dependencies at the network level so we could reliably test success and timeout scenarios.', mistake: 'Sai: "Make fake API for third party." → Đúng: "Mock external dependencies to simulate edge cases and error responses."', question: 'What do you do when third-party APIs are unstable in your testing environment?' },
+      { id: 'c9', term: 'Verify backward compatibility', ipa: '/ˈverɪfaɪ ˈbækwəd kəmˌpætəˈbɪləti/', tag: 'API testing', meaning: 'Kiểm tra xem phiên bản API/hệ thống mới có còn hoạt động tốt với các phiên bản ứng dụng/client cũ hay không.', example: 'Whenever the backend team releases a new version of a core endpoint, I verify backward compatibility by running automated contract tests against the older mobile app versions still in production.', mistake: 'Sai: "Check old version still works with new API." → Đúng: "Verify backward compatibility to prevent breaking existing clients."', question: 'How do you test API versioning changes without breaking existing users?' },
+      { id: 'c10', term: 'Prioritize test coverage by risk', ipa: '/praɪˈɒrətaɪz test ˈkʌvərɪdʒ baɪ rɪsk/', tag: 'Behavioral/Stakeholder communication', meaning: 'Ưu tiên độ bao phủ kiểm thử dựa trên mức độ rủi ro kinh doanh (tập trung tự động hóa luồng quan trọng trước).', example: "With tight deadlines, we can't automate everything. I collaborate with the PM and devs to prioritize test coverage by risk, ensuring that revenue-critical flows and high-defect modules are automated first.", mistake: 'Sai: "Choose important tests to automate first." → Đúng: "Prioritize test coverage by risk and business impact."', question: 'How do you decide which test cases should be automated first?' },
+      { id: 'c11', term: 'Enforce idempotency', ipa: '/ɪnˈfɔːs ˌaɪdəmˈpəʊtənsi/', tag: 'API testing', meaning: 'Đảm bảo tính lũy đẳng/bất biến của API (gửi cùng request nhiều lần thì hệ thống vẫn chỉ xử lý 1 lần, không tạo trùng dữ liệu).', example: 'In payment APIs, retrying a request should not trigger duplicate transactions. In my automated API tests, I verify that the backend enforces idempotency by sending the same request with an identical key multiple times.', mistake: 'Sai: "Test if API does not create double data." → Đúng: "Verify that the endpoint enforces idempotency on repeated requests."', question: 'How would you test a payment or order creation API for network retry issues?' },
+      { id: 'c12', term: 'Run tests in parallel', ipa: '/rʌn tests ɪn ˈpærəlel/', tag: 'CI/CD & pipeline stability', meaning: 'Chạy song song nhiều test case/spec cùng lúc trên nhiều worker hoặc container để rút ngắn thời gian pipeline.', example: 'Our regression suite used to take over 40 minutes sequentially. By making our tests stateless and configuring the CI pipeline to run tests in parallel across four shards, we cut execution time down to under 10 minutes.', mistake: 'Sai: "Run many tests at the same time to faster." → Đúng: "Run tests in parallel across multiple workers/shards to speed up feedback."', question: 'How do you reduce the execution time of a large regression suite?' },
+      { id: 'c13', term: 'Reproduce the defect consistently', ipa: '/ˌriːprəˈdjuːs ðə ˈdiːfekt kənˈsɪstəntli/', tag: 'Root-cause analysis', meaning: 'Tái hiện lại lỗi một cách ổn định, lặp đi lặp lại được trước khi chuyển cho dev sửa.', example: 'Before escalating an intermittent issue to developers, I capture the exact environment state, network payload, and user steps to reproduce the defect consistently. That saves a lot of back-and-forth.', mistake: 'Sai: "Make the bug happen again every time." → Đúng: "Reproduce the defect consistently with clear steps and logs."', question: 'What steps do you take before reporting an intermittent bug to developers?' },
+      { id: 'c14', term: 'Ensure test isolation', ipa: '/ɪnˈʃʊər test ˌaɪsəˈleɪʃən/', tag: 'Test architecture', meaning: 'Đảm bảo tính độc lập/cô lập giữa các test case (test này không phụ thuộc kết quả hay dữ liệu rác của test khác).', example: 'When designing an automation framework, my top rule is to ensure test isolation. Every test creates its own fresh state and cleans up afterward, so one failing test never causes cascading failures.', mistake: 'Sai: "Make sure tests do not affect each other." → Đúng: "Ensure test isolation so tests can run independently in any order."', question: 'What are the key design principles of a maintainable test automation framework?' },
+      { id: 'c15', term: 'Bridge the gap between QA and Dev', ipa: '/brɪdʒ ðə ɡæp bɪˈtwiːn ˌkjuːˈeɪ ənd dev/', tag: 'Shift-left testing', meaning: 'Thu hẹp khoảng cách, tăng sự phối hợp giữa QA và lập trình viên để cùng sở hữu chất lượng sản phẩm.', example: 'In my last role, I tried to bridge the gap between QA and Dev by pairing with developers on integration test scenarios and sharing clear debugging logs directly in pull requests.', mistake: 'Sai: "Help QA and Dev talk better together." → Đúng: "Bridge the gap between QA and Dev to build shared ownership of quality."', question: 'How do you foster good collaboration between QA engineers and developers?' },
+      { id: 'c16', term: 'Catch regressions early', ipa: '/kætʃ rɪˈɡreʃənz ˈɜːli/', tag: 'CI/CD & pipeline stability', meaning: 'Phát hiện sớm các lỗi hồi quy (tính năng cũ bị hỏng do thay đổi code mới) ngay từ giai đoạn PR/CI.', example: 'By running a targeted smoke and API suite on every pull request, we catch regressions early before the code even gets merged into the main branch. This keeps staging stable.', mistake: 'Sai: "Find old bugs that come back early." → Đúng: "Catch regressions early during the PR or CI stage."', question: 'Why is it valuable to run automated checks on every pull request?' },
+      { id: 'c17', term: 'Verify edge cases and negative scenarios', ipa: '/ˈverɪfaɪ edʒ ˈkeɪsɪz ənd ˈneɡətɪv sɪˈnɑːriəʊz/', tag: 'API testing', meaning: 'Kiểm tra các trường hợp biên và kịch bản lỗi (dữ liệu sai, hết hạn token, payload rỗng, mất mạng).', example: 'Happy paths rarely catch production bugs. In my automated tests, I always verify edge cases and negative scenarios—like expired tokens or empty payloads—to make sure the system fails gracefully.', mistake: 'Sai: "Test bad cases and strange data." → Đúng: "Verify edge cases and negative scenarios to ensure graceful error handling."', question: 'How do you design thorough test cases beyond the happy path?' },
+      { id: 'c18', term: 'Use resilient locator strategies', ipa: '/juːz rɪˈzɪliənt ləʊˈkeɪtər ˈstrætədʒiz/', tag: 'Test architecture', meaning: 'Sử dụng chiến lược định vị phần tử UI bền vững (ưu tiên data-testid, role/label thay vì XPath dài).', example: "UI tests often break because of brittle XPaths. To reduce maintenance, I use resilient locator strategies—such as accessibility roles and dedicated test IDs—so small layout updates don't trigger false failures.", mistake: 'Sai: "Choose good selectors that do not break easily." → Đúng: "Use resilient locator strategies to minimize test maintenance."', question: 'How do you prevent UI tests from breaking whenever frontend styling changes?' },
+      { id: 'c19', term: 'Simulate network throttling', ipa: '/ˈsɪmjuleɪt ˈnetwɜːk ˈθrɒtlɪŋ/', tag: 'Test data & mocking', meaning: 'Giả lập tình trạng mạng chậm, chập chờn hoặc độ trễ cao để kiểm tra loading, timeout và retry.', example: 'Since many users access our app on unstable mobile networks, I simulate network throttling in our automated UI and API tests to catch race conditions and poor timeout handling.', mistake: 'Sai: "Fake slow internet to test app." → Đúng: "Simulate network throttling to test app resilience under slow connections."', question: 'How do you test how your application behaves on slow mobile networks?' },
+      { id: 'c20', term: 'Advocate for quality across the team', ipa: '/ˈædvəkeɪt fər ˈkwɒləti əˈkrɒs ðə tiːm/', tag: 'Behavioral/Stakeholder communication', meaning: 'Thúc đẩy tư duy đặt chất lượng lên hàng đầu cho cả nhóm (không coi chất lượng là việc riêng của QA).', example: "As a QA engineer, my job isn't just writing scripts—I advocate for quality across the team. I share test reports transparently and highlight recurring defect patterns in retrospectives.", mistake: 'Sai: "Tell everyone to care more about quality." → Đúng: "Advocate for quality across the team through clear metrics and collaboration."', question: 'What does quality ownership mean to you in an Agile team?' },
+      { id: 'c21', term: 'Follow the testing pyramid', ipa: '/ˈfɒləʊ ðə ˈtestɪŋ ˈpɪrəmɪd/', tag: 'Test architecture', meaning: 'Tuân thủ mô hình kim tự tháp kiểm thử (nhiều unit test, vừa đủ API test, ít E2E UI test) để tối ưu tốc độ.', example: 'We follow the testing pyramid to keep our feedback loop fast. We push most business logic checks down to the unit and API layers, and reserve UI automation strictly for critical journeys.', mistake: 'Sai: "Do many API test and less UI test like pyramid." → Đúng: "Follow the testing pyramid to balance test speed, cost, and coverage."', question: 'How do you decide what to automate at the unit, API, and UI levels?' },
+      { id: 'c22', term: 'Triage failed builds', ipa: '/ˈtriːɑːʒ feɪld bɪldz/', tag: 'CI/CD & pipeline stability', meaning: 'Phân loại và xử lý nhanh các bản build/pipeline bị fail (lỗi code, môi trường hay flaky test).', example: 'Every morning, I take turns with my team to triage failed builds from the nightly run. Using trace logs and screenshots, we quickly tag each failure so developers get actionable feedback immediately.', mistake: 'Sai: "Check failed pipeline and divide bugs to people." → Đúng: "Triage failed builds quickly to separate real defects from environment noise."', question: 'What is your morning routine when reviewing nightly automation results?' },
+      { id: 'c23', term: 'Assert on HTTP status codes and headers', ipa: '/əˈsɜːt ɒn ˌeɪtʃtiːtiːˈpiː ˈsteɪtəs kəʊdz ənd ˈhedəz/', tag: 'API testing', meaning: 'Đặt điều kiện kiểm chứng không chỉ trên JSON body mà cả mã HTTP status và các header quan trọng.', example: "In my automated API suites, I don't just check the body payload—I also assert on HTTP status codes and headers. This catches subtle issues like wrong authorization codes or incorrect caching behavior.", mistake: 'Sai: "Check if status code and header is right." → Đúng: "Assert on HTTP status codes and headers as part of API verification."', question: 'What assertions do you typically include in your API automation tests?' },
+      { id: 'c24', term: 'Clean up test artifacts', ipa: '/kliːn ʌp test ˈɑːtɪfækts/', tag: 'Test data & mocking', meaning: 'Dọn dẹp dữ liệu rác, tài khoản tạm, bản ghi database sinh ra sau khi chạy test để môi trường sạch sẽ.', example: 'To prevent our staging database from bloating and causing false failures, we automatically clean up test artifacts in an after-hook or via scheduled teardown scripts once the suite finishes.', mistake: 'Sai: "Delete garbage data after test finish." → Đúng: "Clean up test artifacts after each test run to keep the environment stable."', question: 'How do you keep your staging database clean when running automated tests daily?' },
+      { id: 'c25', term: 'Push back on unrealistic deadlines', ipa: '/pʊʃ bæk ɒn ˌʌnrɪəˈlɪstɪk ˈdedlaɪnz/', tag: 'Behavioral/Stakeholder communication', meaning: 'Từ chối khéo léo/thương lượng lại khi gặp deadline quá gấp không đủ thời gian đảm bảo chất lượng.', example: 'When a stakeholder asks to skip regression testing to hit a launch date, I politely push back on unrealistic deadlines by presenting risk data and proposing a risk-based test plan instead.', mistake: 'Sai: "Refuse the PM when deadline is too short." → Đúng: "Push back on unrealistic deadlines with data and propose alternatives."', question: 'Tell me about a time you had to push back on a release due to quality concerns.' },
+      { id: 'c26', term: 'Automate the smoke suite', ipa: '/ˈɔːtəmeɪt ðə sməʊk swiːt/', tag: 'CI/CD & pipeline stability', meaning: 'Tự động hóa bộ kiểm thử khói (các luồng cốt lõi nhất) để kiểm tra sức khỏe bản build ngay sau deploy.', example: 'Whenever we start automation on a new project, my first step is to automate the smoke suite and hook it into the deployment pipeline so the team knows within five minutes if core flows are healthy.', mistake: 'Sai: "Make automation for smoke test suit." → Đúng: "Automate the smoke suite (đọc suite là /swiːt/)."', question: 'What is the very first thing you automate on a brand new project?' },
+      { id: 'c27', term: 'Eliminate hardcoded waits', ipa: '/ɪˈlɪmɪneɪt ˌhɑːdˈkəʊdɪd weɪts/', tag: 'Test architecture', meaning: 'Loại bỏ hoàn toàn các lệnh chờ cứng theo thời gian (sleep) và thay bằng chờ động theo điều kiện.', example: 'A major reason our legacy tests were flaky and slow was excessive sleep commands. I refactored the framework to eliminate hardcoded waits and replaced them with explicit condition-based waits.', mistake: 'Sai: "Remove fixed time wait like sleep." → Đúng: "Eliminate hardcoded waits in favor of dynamic or explicit waits."', question: 'How do you deal with timing issues and race conditions in UI automation?' },
+      { id: 'c28', term: 'Isolate the failing component', ipa: '/ˈaɪsəleɪt ðə ˈfeɪlɪŋ kəmˈpəʊnənt/', tag: 'Root-cause analysis', meaning: 'Khoanh vùng thành phần gây lỗi (frontend UI, API gateway, backend hay database) thay vì đoán mò.', example: "When an end-to-end test fails, I use browser DevTools and direct API requests to isolate the failing component. If the API returns a 500 error in Postman, I immediately know it's a backend issue.", mistake: 'Sai: "Find which part is broken." → Đúng: "Isolate the failing component before logging the defect."', question: 'How do you determine whether a bug belongs to frontend or backend?' },
+      { id: 'c29', term: 'Generate dynamic test data', ipa: '/ˈdʒenəreɪt daɪˈnæmɪk test ˈdeɪtə/', tag: 'Test data & mocking', meaning: 'Tự động sinh dữ liệu kiểm thử ngẫu nhiên/duy nhất (Faker) mỗi lần chạy để tránh trùng lặp dữ liệu.', example: 'Instead of reusing static emails that fail on the second run, I generate dynamic test data using libraries like Faker. This guarantees every test run gets fresh, unique inputs.', mistake: 'Sai: "Create random data every time test run." → Đúng: "Generate dynamic test data to prevent duplicate-data conflicts."', question: 'How do you avoid unique-constraint errors when running tests multiple times?' },
+      { id: 'c30', term: 'Translate technical risks into business impact', ipa: '/trænsˈleɪt ˈteknɪkəl rɪsks ˈɪntə ˈbɪznəs ˈɪmpækt/', tag: 'Behavioral/Stakeholder communication', meaning: 'Diễn giải rủi ro kỹ thuật sang tác động kinh doanh dễ hiểu khi báo cáo cho PM hoặc lãnh đạo.', example: 'When communicating with product stakeholders, I always translate technical risks into business impact. Instead of just saying a webhook failed, I explain that customers could be charged twice.', mistake: 'Sai: "Explain tech bugs easily for PM." → Đúng: "Translate technical risks into business impact for non-technical stakeholders."', question: 'How do you explain a critical technical defect to a non-technical stakeholder?' }
     ];
 
     // =========================================================================
@@ -728,10 +464,11 @@
     const STORAGE_KEY = 'qa_collocation_studio_v1';
     let state = {
       items: [],
-      srs: {},        // { [id]: { status: 'new'|'again'|'good'|'easy', nextReview: timestamp, interval: days } }
-      sentences: {},  // { [id]: [{ text, date }] }
+      srs: {},
+      sentences: {},
       streak: { count: 1, lastDate: '' },
-      theme: 'dark'
+      theme: 'dark',
+      updatedAt: 0
     };
 
     let filteredItems = [];
@@ -743,6 +480,7 @@
     let quizScore = { correct: 0, total: 0 };
 
     let practiceItem = null;
+
     function normalizeExternalLesson(raw, index) {
       const term = (raw.term || raw.collocation || '').trim();
       const meaning = (raw.meaning || '').trim();
@@ -795,6 +533,7 @@
         console.warn('Không đồng bộ được lessons.json:', err);
       }
     }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -805,12 +544,14 @@
             srs: parsed.srs || {},
             sentences: parsed.sentences || {},
             streak: parsed.streak || { count: 1, lastDate: todayStr() },
-            theme: parsed.theme || 'dark'
+            theme: parsed.theme || 'dark',
+            updatedAt: Number(parsed.updatedAt || 0)
           };
         } else {
           state.items = [...INITIAL_DATA];
           state.streak = { count: 1, lastDate: todayStr() };
-          saveState();
+          state.updatedAt = Date.now();
+          saveState({ skipCloud: true });
         }
       } catch (e) {
         state.items = [...INITIAL_DATA];
@@ -819,13 +560,17 @@
       applyTheme(state.theme);
     }
 
-    function saveState() {
+    function saveState(options = {}) {
+      state.updatedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.error('Could not save to localStorage', e);
       }
       updateStats();
+      if (!options.skipCloud && typeof window.syncStateToCloud === 'function') {
+        window.syncStateToCloud(state);
+      }
     }
 
     function todayStr() {
@@ -849,11 +594,11 @@
         state.streak.count = 1;
       }
       state.streak.lastDate = today;
-      saveState();
+      saveState({ skipCloud: true });
     }
 
     // =========================================================================
-    // 3. THEME & UTILS
+    // 3. THEME, AUTH BRIDGE & UTILS
     // =========================================================================
     function applyTheme(theme) {
       const html = document.documentElement;
@@ -871,6 +616,21 @@
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyTheme(state.theme);
       saveState();
+    }
+
+    function handleAuthClick() {
+      if (window.firebaseCurrentUser) {
+        window.firebaseLogout?.();
+      } else {
+        window.firebaseLogin?.();
+      }
+    }
+
+    function setSyncIndicator(statusText, dotClass) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (dot) dot.className = `w-2 h-2 rounded-full ${dotClass}`;
+      if (label) label.textContent = statusText;
     }
 
     function showToast(msg, icon = '✅') {
@@ -1081,7 +841,6 @@
       }
     }
 
-    // Keyboard shortcut for flashcard
     document.addEventListener('keydown', (e) => {
       const activeTag = document.activeElement.tagName.toLowerCase();
       if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
@@ -1100,7 +859,6 @@
       if (regex.test(sentence)) {
         return sentence.replace(regex, '_________________');
       }
-      // Fallback: mask partial first 2 words if inflected
       const words = term.split(' ');
       if (words.length >= 2) {
         const partial = words.slice(1).join(' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1121,7 +879,6 @@
       document.getElementById('quiz-hint').textContent = '';
       document.getElementById('quiz-feedback').classList.add('hidden');
 
-      // Build 4 options
       const distractors = state.items
         .filter(x => x.id !== quizItem.id)
         .sort(() => 0.5 - Math.random())
@@ -1301,7 +1058,7 @@
     }
 
     // =========================================================================
-    // 10. ADD LESSON MODAL (IMPORT JSON) & EXPORT
+    // 10. ADD LESSON MODAL (IMPORT JSON) & BACKUP EXPORT/IMPORT
     // =========================================================================
     function openAddModal() {
       document.getElementById('import-error').classList.add('hidden');
@@ -1386,19 +1143,192 @@
       showToast('Đã xuất file sao lưu JSON!', '⬇️');
     }
 
+    function importBackupFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!Array.isArray(parsed.items)) throw new Error('File không hợp lệ (thiếu items).');
+          state = {
+            items: parsed.items,
+            srs: parsed.srs || {},
+            sentences: parsed.sentences || {},
+            streak: parsed.streak || state.streak,
+            theme: parsed.theme || state.theme,
+            updatedAt: Date.now()
+          };
+          applyTheme(state.theme);
+          saveState();
+          onFilterChange();
+          showToast('Đã khôi phục sao lưu JSON và đồng bộ lên cloud!', '⬆️');
+        } catch (err) {
+          showToast('Lỗi nhập sao lưu: ' + err.message, '⚠️');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
     // =========================================================================
     // INIT
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
-   loadState();
-   updateStats();
-   filteredItems = getFilteredList(false);
-   renderFlashcard();
-   loadNextQuiz();
-   nextPracticeItem();
-   renderLibrary();
-   await syncLessonsJson();
- });
+      loadState();
+      updateStats();
+      filteredItems = getFilteredList(false);
+      renderFlashcard();
+      loadNextQuiz();
+      nextPracticeItem();
+      renderLibrary();
+      await syncLessonsJson();
+    });
+  </script>
+
+  <!-- =======================================================================
+       11. FIREBASE AUTH + FIRESTORE REALTIME SYNC
+       ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "[https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js](https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js)";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "[https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js](https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js)";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "[https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js](https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js)";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyArp9shWna69qhGSxpKEd8Y9O2IOP0O0MI",
+      authDomain: "qa-collocation-studio.firebaseapp.com",
+      projectId: "qa-collocation-studio",
+      storageBucket: "qa-collocation-studio.firebasestorage.app",
+      messagingSenderId: "1053722129354",
+      appId: "1:1053722129354:web:cf7e6e6c062ba3efd01533"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let unsubscribeDoc = null;
+    let saveTimer = null;
+    let isApplyingRemote = false;
+
+    window.firebaseLogin = async () => {
+      try {
+        setSyncIndicator('Đang đăng nhập...', 'bg-amber-400');
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error(err);
+        setSyncIndicator('Lỗi Auth', 'bg-rose-500');
+        showToast('Đăng nhập Google thất bại. Kiểm tra Authorized domains.', '⚠️');
+      }
+    };
+
+    window.firebaseLogout = async () => {
+      await signOut(auth);
+      showToast('Đã đăng xuất khỏi Cloud Sync.', '☁️');
+    };
+
+    window.syncStateToCloud = function syncStateToCloud(nextState) {
+      if (!currentUser || isApplyingRemote) return;
+      setSyncIndicator('Đang lưu...', 'bg-amber-400');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const ref = doc(db, "users", currentUser.uid, "collocation", "state");
+          const payload = {
+            items: nextState.items,
+            srs: nextState.srs,
+            sentences: nextState.sentences,
+            streak: nextState.streak,
+            theme: nextState.theme,
+            updatedAt: Number(nextState.updatedAt || Date.now())
+          };
+          await setDoc(ref, payload, { merge: true });
+          setSyncIndicator('Realtime OK', 'bg-emerald-500');
+        } catch (err) {
+          console.error('Firestore write error:', err);
+          setSyncIndicator('Lỗi ghi DB', 'bg-rose-500');
+          showToast('Không ghi được lên Firestore (kiểm tra Rules).', '⚠️');
+        }
+      }, 600);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      window.firebaseCurrentUser = user;
+
+      const authLabel = document.getElementById('auth-label');
+      const authBtn = document.getElementById('auth-btn');
+
+      if (unsubscribeDoc) {
+        unsubscribeDoc();
+        unsubscribeDoc = null;
+      }
+
+      if (!user) {
+        authLabel.textContent = 'Đăng nhập';
+        authBtn.title = 'Đăng nhập Google để đồng bộ realtime';
+        setSyncIndicator('Local', 'bg-slate-400');
+        return;
+      }
+
+      authLabel.textContent = user.email ? user.email.split('@')[0] : 'Đã đăng nhập';
+      authBtn.title = `${user.email || user.uid} — Bấm để đăng xuất`;
+      setSyncIndicator('Đang kết nối...', 'bg-amber-400');
+
+      const ref = doc(db, "users", user.uid, "collocation", "state");
+      unsubscribeDoc = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) {
+          // Lần đầu đăng nhập: đẩy state hiện tại lên cloud
+          window.syncStateToCloud(state);
+          return;
+        }
+
+        const remote = snap.data();
+        const localUpdatedAt = Number(state?.updatedAt || 0);
+        const remoteUpdatedAt = Number(remote?.updatedAt || 0);
+
+        if (remoteUpdatedAt > localUpdatedAt) {
+          isApplyingRemote = true;
+          state = {
+            items: Array.isArray(remote.items) && remote.items.length ? remote.items : state.items,
+            srs: remote.srs || {},
+            sentences: remote.sentences || {},
+            streak: remote.streak || state.streak,
+            theme: remote.theme || state.theme,
+            updatedAt: remoteUpdatedAt
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          applyTheme(state.theme);
+          updateStats();
+          filteredItems = getFilteredList(document.getElementById('srs-due-only').checked);
+          if (currentCardIndex >= filteredItems.length) currentCardIndex = 0;
+          renderFlashcard();
+          renderLibrary();
+          renderPracticeHistory();
+          isApplyingRemote = false;
+          setSyncIndicator('Realtime OK', 'bg-emerald-500');
+          showToast('Đã đồng bộ tiến độ mới từ Cloud!', '☁️');
+        } else {
+          setSyncIndicator('Realtime OK', 'bg-emerald-500');
+        }
+      }, (err) => {
+        console.error('Firestore listener error:', err);
+        setSyncIndicator('Lỗi đọc DB', 'bg-rose-500');
+      });
+    });
   </script>
 </body>
 </html>
