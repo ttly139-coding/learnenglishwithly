@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automation QA Collocation Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">Đã lưu!</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold shadow-sm">
+          QA
+        </div>
+        <div>
+          <h1 class="font-bold text-sm sm:text-base leading-tight">QA Collocation Studio</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Phỏng vấn Automation QA (B1–B2)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Streak badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-semibold border border-amber-200/60 dark:border-amber-500/20" title="Chuỗi ngày học liên tiếp">
+          <span>🔥</span>
+          <span id="streak-count">1</span>
+          <span class="hidden sm:inline">ngày</span>
+        </div>
+
+        <!-- Add Lesson Button -->
+        <button onclick="openAddModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+          <span>＋</span>
+          <span class="hidden sm:inline">Thêm bài học</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" id="theme-btn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-sm" title="Đổi giao diện Sáng / Tối">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Stats & Progress Overview -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Tổng collocations</p>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="stat-total" class="text-2xl font-bold">30</span>
+          <span class="text-xs text-slate-400">cụm</span>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Cần ôn hôm nay (SRS)</p>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="stat-due" class="text-2xl font-bold text-amber-600 dark:text-amber-400">0</span>
+          <span class="text-xs text-slate-400">thẻ</span>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Đã thuộc làu</p>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="stat-mastered" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0</span>
+          <span id="stat-percent" class="text-xs text-slate-400">(0%)</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
+          <div id="mastery-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Câu tự đặt</p>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="stat-sentences" class="text-2xl font-bold text-brand-600 dark:text-brand-400">0</span>
+          <span class="text-xs text-slate-400">câu</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs & Topic Filter -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex flex-wrap gap-1.5" id="nav-tabs">
+        <button onclick="switchTab('flashcard')" data-tab="flashcard" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-brand-600 text-white">
+          🗂️ Flashcard SRS
+        </button>
+        <button onclick="switchTab('quiz')" data-tab="quiz" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          ✍️ Điền từ (Quiz)
+        </button>
+        <button onclick="switchTab('practice')" data-tab="practice" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          🗣️ Đặt câu phỏng vấn
+        </button>
+        <button onclick="switchTab('library')" data-tab="library" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          📚 Kho từ vựng
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select id="topic-filter" onchange="onFilterChange()" class="w-full md:w-auto px-3 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="ALL">Tất cả chủ đề</option>
+          <option value="API testing">API testing</option>
+          <option value="CI/CD & pipeline stability">CI/CD & pipeline stability</option>
+          <option value="Shift-left testing">Shift-left testing</option>
+          <option value="Root-cause analysis">Root-cause analysis</option>
+          <option value="Test architecture">Test architecture</option>
+          <option value="Test data & mocking">Test data & mocking</option>
+          <option value="Behavioral/Stakeholder communication">Behavioral / Stakeholder</option>
+        </select>
+        <button onclick="shuffleDeck()" class="px-3 py-2 rounded-xl text-xs sm:text-sm border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition whitespace-nowrap" title="Trộn ngẫu nhiên thẻ">
+          🔀 Trộn
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 1: FLASHCARD SRS -->
+    <section id="tab-flashcard" class="tab-panel space-y-5">
+      <div class="flex items-center justify-between text-xs sm:text-sm text-slate-500 dark:text-slate-400 px-1">
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="srs-due-only" onchange="onFilterChange()" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+            <span>Chỉ hiện thẻ đến hạn ôn (SRS)</span>
+          </label>
+        </div>
+        <span id="fc-counter">Thẻ 1 / 30</span>
+      </div>
+
+      <!-- Empty State -->
+      <div id="fc-empty" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-200 dark:border-slate-800">
+        <div class="text-4xl mb-3">🎉</div>
+        <h3 class="text-lg font-bold">Tuyệt vời! Bạn đã ôn hết thẻ đến hạn</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-4">Bạn có thể tắt bộ lọc "Chỉ hiện thẻ đến hạn" để tiếp tục luyện tập tự do.</p>
+        <button onclick="document.getElementById('srs-due-only').checked = false; onFilterChange();" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-medium hover:bg-brand-700">
+          Xem tất cả thẻ
+        </button>
+      </div>
+
+      <!-- Flashcard Area -->
+      <div id="fc-stage" class="max-w-2xl mx-auto space-y-4">
+        <div class="perspective-1000 cursor-pointer" onclick="flipCard()">
+          <div id="fc-inner" class="transform-style-3d relative w-full min-h-[340px] sm:min-h-[380px]">
+            
+            <!-- Front -->
+            <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span id="fc-tag" class="px-3 py-1 rounded-full text-xs font-medium bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                  API testing
+                </span>
+                <span id="fc-srs-badge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  Mới
+                </span>
+              </div>
+
+              <div class="text-center my-auto space-y-3 py-6">
+                <h2 id="fc-term" class="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  Shift testing left
+                </h2>
+                <p id="fc-ipa" class="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-mono">
+                  /ʃɪft ˈtestɪŋ left/
+                </p>
+                <div class="pt-2">
+                  <button onclick="event.stopPropagation(); speakTerm();" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-medium transition">
+                    <span>🔊</span> Nghe phát âm
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-center text-xs text-slate-400">
+                Nhấn vào thẻ (hoặc phím <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Space</kbd>) để xem nghĩa & ví dụ
+              </p>
+            </div>
+
+            <!-- Back -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border border-brand-200 dark:border-brand-900/60 shadow-sm p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+              <div class="space-y-4">
+                <div class="flex items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                  <div>
+                    <h3 id="fc-back-term" class="text-lg font-bold text-brand-600 dark:text-brand-400">Shift testing left</h3>
+                    <p id="fc-meaning" class="text-sm sm:text-base font-medium mt-1">Nghĩa tiếng Việt</p>
+                  </div>
+                  <button onclick="event.stopPropagation(); speakTerm();" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm" title="Nghe lại">
+                    🔊
+                  </button>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3.5 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Câu trả lời phỏng vấn mẫu</span>
+                    <button onclick="event.stopPropagation(); speakExample();" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">🔊 Nghe câu</button>
+                  </div>
+                  <p id="fc-example" class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200"></p>
+                </div>
+
+                <div class="bg-rose-50/70 dark:bg-rose-500/10 rounded-2xl p-3.5 border border-rose-200/60 dark:border-rose-500/20 space-y-1">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Lỗi phổ biến & cách sửa</span>
+                  <p id="fc-mistake" class="text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300"></p>
+                </div>
+              </div>
+              <p class="text-center text-xs text-slate-400 pt-3">Đánh giá độ nhớ của bạn bên dưới 👇</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SRS Rating Controls -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <button onclick="rateCard('again')" class="py-3 px-2 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 transition text-center">
+            <div class="text-sm font-bold">😵 Quên</div>
+            <div class="text-[11px] opacity-80">Học lại ngay</div>
+          </button>
+          <button onclick="rateCard('good')" class="py-3 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 border border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 transition text-center">
+            <div class="text-sm font-bold">🤔 Hơi nhớ</div>
+            <div class="text-[11px] opacity-80">Ôn sau 1 ngày</div>
+          </button>
+          <button onclick="rateCard('easy')" class="py-3 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 transition text-center">
+            <div class="text-sm font-bold">🤩 Thuộc làu</div>
+            <div class="text-[11px] opacity-80">Ôn sau 3–7 ngày</div>
+          </button>
+        </div>
+
+        <!-- Prev / Next -->
+        <div class="flex items-center justify-between pt-1">
+          <button onclick="prevCard()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition">
+            ← Thẻ trước
+          </button>
+          <button onclick="flipCard()" class="px-4 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-sm font-medium transition">
+            🔄 Lật thẻ
+          </button>
+          <button onclick="nextCard()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition">
+            Thẻ tiếp →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FILL-IN-THE-BLANK QUIZ -->
+    <section id="tab-quiz" class="tab-panel hidden max-w-2xl mx-auto space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">Bài tập điền từ thực tế</span>
+          <span id="quiz-score" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">Điểm: 0 / 0</span>
+        </div>
+
+        <div class="space-y-2">
+          <span id="quiz-tag" class="inline-block px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Chủ đề</span>
+          <p id="quiz-sentence" class="text-base sm:text-lg leading-relaxed font-medium text-slate-800 dark:text-slate-100"></p>
+          <p id="quiz-hint" class="text-xs text-slate-500 dark:text-slate-400 italic"></p>
+        </div>
+
+        <!-- Options -->
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2"></div>
+
+        <!-- Feedback -->
+        <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm"></div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button onclick="showQuizHint()" class="text-xs sm:text-sm text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 font-medium">
+            💡 Gợi ý nghĩa tiếng Việt
+          </button>
+          <button onclick="loadNextQuiz()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition shadow-sm">
+            Câu tiếp theo →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACTIVE RECALL / SENTENCE BUILDER -->
+    <section id="tab-practice" class="tab-panel hidden max-w-3xl mx-auto space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="pr-tag" class="px-2.5 py-1 rounded-full text-xs font-medium bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">Chủ đề</span>
+            <h2 id="pr-term" class="text-xl sm:text-2xl font-bold mt-2">Collocation</h2>
+            <p id="pr-meaning" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <button onclick="nextPracticeItem()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition">
+            🔀 Đổi cụm khác
+          </button>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700/70">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Câu hỏi gợi ý phỏng vấn</p>
+          <p id="pr-question" class="text-sm sm:text-base font-medium"></p>
+        </div>
+
+        <div class="space-y-2">
+          <label for="pr-input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            Câu trả lời của bạn (hãy cố gắng dùng đúng collocation ở trên):
+          </label>
+          <textarea id="pr-input" rows="4" placeholder="Ví dụ: In my last project, I decided to..." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-y"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button onclick="toggleSampleAnswer()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition">
+              👀 Xem / Ẩn câu mẫu để so sánh
+            </button>
+            <button onclick="saveUserSentence()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+              💾 Lưu câu của tôi
+            </button>
+          </div>
+        </div>
+
+        <div id="pr-sample-box" class="hidden rounded-2xl p-4 bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 space-y-1.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Câu trả lời mẫu tham khảo</p>
+          <p id="pr-sample" class="text-sm leading-relaxed text-slate-800 dark:text-slate-200"></p>
+        </div>
+
+        <!-- Saved sentences for this term -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Lịch sử câu bạn đã viết cho cụm này</h4>
+          <div id="pr-history" class="space-y-2 text-sm text-slate-600 dark:text-slate-300"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIBRARY -->
+    <section id="tab-library" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <input type="text" id="lib-search" oninput="renderLibrary()" placeholder="🔍 Tìm collocation, nghĩa tiếng Việt..." class="w-full sm:max-w-sm px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <button onclick="exportData()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition">
+          ⬇️ Xuất sao lưu JSON
+        </button>
+      </div>
+      <div id="lib-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ADD LESSON MODAL -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg">Thêm bài học mới (JSON / Text)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Dán mảng JSON các collocations do AI tạo để cập nhật ngay.</p>
+        </div>
+        <button onclick="closeAddModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <div class="p-5 space-y-3 overflow-y-auto">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">Định dạng JSON mẫu:</span>
+          <button onclick="copyPromptTemplate()" class="text-brand-600 dark:text-brand-400 hover:underline font-medium">
+            📋 Copy prompt tạo bài mới cho AI
+          </button>
+        </div>
+        <textarea id="import-input" rows="9" placeholder='[
+  {
+    "term": "Shift testing left",
+    "ipa": "/ʃɪft ˈtestɪŋ left/",
+    "tag": "Shift-left testing",
+    "meaning": "Đưa việc kiểm thử lên sớm hơn trong quy trình phát triển.",
+    "example": "In my previous project, we decided to shift testing left...",
+    "mistake": "Sai: Do shift left test. -> Đúng: Shift testing left.",
+    "question": "How do you apply shift-left testing in your team?"
+  }
+]' class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        <p id="import-error" class="hidden text-xs text-rose-600 dark:text-rose-400 font-medium"></p>
+      </div>
+
+      <div class="p-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+        <button onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+          Hủy
+        </button>
+        <button onclick="importNewLessons()" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium shadow-sm">
+          ➕ Thêm vào kho bài học
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU GỐC 30 COLLOCATIONS (6 NGÀY ĐÃ HỌC)
+    // =========================================================================
+    const INITIAL_DATA = [
+      // Day 1
+      {
+        id: 'c1',
+        term: 'Shift testing left',
+        ipa: '/ʃɪft ˈtestɪŋ left/',
+        tag: 'Shift-left testing',
+        meaning: 'Đưa việc kiểm thử lên sớm hơn trong quy trình phát triển (ngay từ khâu làm rõ yêu cầu hoặc code review).',
+        example: 'In my previous project, we decided to shift testing left by involving QAs during the grooming and design phases. By writing API contract tests before the UI was ready, we caught requirement gaps early and reduced rework by about 30%.',
+        mistake: 'Sai: "We do shift left test early." → Đúng: "We shift testing left to catch bugs early."',
+        question: 'How do you apply shift-left testing in your daily workflow?'
+      },
+      {
+        id: 'c2',
+        term: 'Validate the response schema',
+        ipa: '/ˈvælɪdeɪt ðə rɪˈspɒns ˈskiːmə/',
+        tag: 'API testing',
+        meaning: 'Kiểm tra/xác thực cấu trúc dữ liệu trả về của API (kiểu dữ liệu, trường bắt buộc, format JSON) có khớp với đặc tả hay không.',
+        example: 'Beyond checking status codes like 200 or 400, I always validate the response schema in my automated API suites. This ensures that if a backend dev accidentally changes a field type from integer to string, our pipeline catches it immediately.',
+        mistake: 'Sai: "I check the response structure correct or not." → Đúng: "I validate the response schema against the OpenAPI/Swagger specification."',
+        question: 'What do you verify in an automated API test besides the HTTP status code?'
+      },
+      {
+        id: 'c3',
+        term: 'Pinpoint the root cause',
+        ipa: '/ˈpɪnpɔɪnt ðə ruːt kɔːz/',
+        tag: 'Root-cause analysis',
+        meaning: 'Xác định chính xác nguyên nhân gốc rễ gây ra lỗi.',
+        example: "When a regression suite fails overnight, I don't just rerun it. I check the trace logs, network requests, and recent commits to pinpoint the root cause—whether it's an actual app bug, an environment glitch, or a flaky test.",
+        mistake: 'Sai: "Find out the main reason of the bug." → Đúng: "Pinpoint the root cause of the defect/failure."',
+        question: 'How do you investigate a failed test run from the nightly CI pipeline?'
+      },
+      {
+        id: 'c4',
+        term: 'Seed test data',
+        ipa: '/siːd test ˈdeɪtə/',
+        tag: 'Test data & mocking',
+        meaning: 'Tạo sẵn / bơm dữ liệu kiểm thử mẫu vào database hoặc hệ thống thông qua API/script trước khi chạy test.',
+        example: 'To keep our UI tests independent and fast, we use API calls to seed test data right before each test runs and clean it up afterward. This avoids relying on shared static accounts that often get corrupted.',
+        mistake: 'Sai: "Make data for testing before run." → Đúng: "Seed test data programmatically before test execution."',
+        question: 'How do you manage test data so your automated tests stay reliable?'
+      },
+      {
+        id: 'c5',
+        term: 'Align on quality gates',
+        ipa: '/əˈlaɪn ɒn ˈkwɒləti ɡeɪts/',
+        tag: 'Behavioral/Stakeholder communication',
+        meaning: 'Thống nhất với các bên liên quan (Dev, PM, DevOps) về các tiêu chí chất lượng bắt buộc phải đạt trước khi merge code hoặc release.',
+        example: 'Before setting up our CI/CD pipeline, I worked with the tech lead and PM to align on quality gates. We agreed that any PR must pass unit tests, core API checks, and have zero critical SonarQube issues before merging.',
+        mistake: 'Sai: "Agree together about rules to release." → Đúng: "Align on quality gates for merging and releasing."',
+        question: 'How do you collaborate with DevOps and Developers to enforce quality in CI/CD?'
+      },
+      // Day 2
+      {
+        id: 'c6',
+        term: 'Decouple tests from the UI',
+        ipa: '/diːˈkʌpəl tests frəm ðə ˌjuːˈaɪ/',
+        tag: 'Test architecture',
+        meaning: 'Tách rời logic kiểm thử khỏi giao diện người dùng (dùng API setup dữ liệu/login thay vì click toàn bộ qua UI).',
+        example: 'To make our regression suite faster, I decoupled tests from the UI wherever possible. Instead of clicking through the login and checkout screens for setup, we authenticate and prepare state via API calls.',
+        mistake: 'Sai: "Separate test and UI so it runs faster." → Đúng: "Decouple tests from the UI to improve execution speed and maintainability."',
+        question: 'How do you keep your end-to-end UI test suite fast as the application grows?'
+      },
+      {
+        id: 'c7',
+        term: 'Quarantine flaky tests',
+        ipa: '/ˈkwɒrəntiːn ˈfleɪki tests/',
+        tag: 'CI/CD & pipeline stability',
+        meaning: 'Cách ly tạm thời các test case chập chờn ra khỏi pipeline chính để không chặn release, trong khi vẫn theo dõi để sửa.',
+        example: "If a test fails intermittently and blocks deployments, I immediately quarantine flaky tests into a separate non-blocking job and create a ticket to fix it within the sprint. This keeps our main CI pipeline trustworthy.",
+        mistake: 'Sai: "Disable unstable test and forget it." → Đúng: "Quarantine flaky tests in a separate job until they are stabilized."',
+        question: 'How do you handle flaky tests that keep breaking the CI/CD pipeline?'
+      },
+      {
+        id: 'c8',
+        term: 'Mock external dependencies',
+        ipa: '/mɒk ɪkˈstɜːnəl dɪˈpendənsiz/',
+        tag: 'Test data & mocking',
+        meaning: 'Giả lập các dịch vụ/hệ thống bên thứ ba (cổng thanh toán, SMS/email) để kiểm thử cô lập, tránh lỗi do hệ thống ngoài sập.',
+        example: 'In our staging environment, third-party payment gateways were often unstable. To avoid false negatives, I worked with developers to mock external dependencies at the network level so we could reliably test success and timeout scenarios.',
+        mistake: 'Sai: "Make fake API for third party." → Đúng: "Mock external dependencies to simulate edge cases and error responses."',
+        question: 'What do you do when third-party APIs are unstable in your testing environment?'
+      },
+      {
+        id: 'c9',
+        term: 'Verify backward compatibility',
+        ipa: '/ˈverɪfaɪ ˈbækwəd kəmˌpætəˈbɪləti/',
+        tag: 'API testing',
+        meaning: 'Kiểm tra xem phiên bản API/hệ thống mới có còn hoạt động tốt với các phiên bản ứng dụng/client cũ hay không.',
+        example: 'Whenever the backend team releases a new version of a core endpoint, I verify backward compatibility by running automated contract tests against the older mobile app versions still in production.',
+        mistake: 'Sai: "Check old version still works with new API." → Đúng: "Verify backward compatibility to prevent breaking existing clients."',
+        question: 'How do you test API versioning changes without breaking existing users?'
+      },
+      {
+        id: 'c10',
+        term: 'Prioritize test coverage by risk',
+        ipa: '/praɪˈɒrətaɪz test ˈkʌvərɪdʒ baɪ rɪsk/',
+        tag: 'Behavioral/Stakeholder communication',
+        meaning: 'Ưu tiên độ bao phủ kiểm thử dựa trên mức độ rủi ro kinh doanh (tập trung tự động hóa luồng quan trọng trước).',
+        example: "With tight deadlines, we can't automate everything. I collaborate with the PM and devs to prioritize test coverage by risk, ensuring that revenue-critical flows and high-defect modules are automated first.",
+        mistake: 'Sai: "Choose important tests to automate first." → Đúng: "Prioritize test coverage by risk and business impact."',
+        question: 'How do you decide which test cases should be automated first?'
+      },
+      // Day 3
+      {
+        id: 'c11',
+        term: 'Enforce idempotency',
+        ipa: '/ɪnˈfɔːs ˌaɪdəmˈpəʊtənsi/',
+        tag: 'API testing',
+        meaning: 'Đảm bảo tính lũy đẳng/bất biến của API (gửi cùng request nhiều lần thì hệ thống vẫn chỉ xử lý 1 lần, không tạo trùng dữ liệu).',
+        example: 'In payment APIs, retrying a request should not trigger duplicate transactions. In my automated API tests, I verify that the backend enforces idempotency by sending the same request with an identical key multiple times.',
+        mistake: 'Sai: "Test if API does not create double data." → Đúng: "Verify that the endpoint enforces idempotency on repeated requests."',
+        question: 'How would you test a payment or order creation API for network retry issues?'
+      },
+      {
+        id: 'c12',
+        term: 'Run tests in parallel',
+        ipa: '/rʌn tests ɪn ˈpærəlel/',
+        tag: 'CI/CD & pipeline stability',
+        meaning: 'Chạy song song nhiều test case/spec cùng lúc trên nhiều worker hoặc container để rút ngắn thời gian pipeline.',
+        example: 'Our regression suite used to take over 40 minutes sequentially. By making our tests stateless and configuring the CI pipeline to run tests in parallel across four shards, we cut execution time down to under 10 minutes.',
+        mistake: 'Sai: "Run many tests at the same time to faster." → Đúng: "Run tests in parallel across multiple workers/shards to speed up feedback."',
+        question: 'How do you reduce the execution time of a large regression suite?'
+      },
+      {
+        id: 'c13',
+        term: 'Reproduce the defect consistently',
+        ipa: '/ˌriːprəˈdjuːs ðə ˈdiːfekt kənˈsɪstəntli/',
+        tag: 'Root-cause analysis',
+        meaning: 'Tái hiện lại lỗi một cách ổn định, lặp đi lặp lại được trước khi chuyển cho dev sửa.',
+        example: 'Before escalating an intermittent issue to developers, I capture the exact environment state, network payload, and user steps to reproduce the defect consistently. That saves a lot of back-and-forth.',
+        mistake: 'Sai: "Make the bug happen again every time." → Đúng: "Reproduce the defect consistently with clear steps and logs."',
+        question: 'What steps do you take before reporting an intermittent bug to developers?'
+      },
+      {
+        id: 'c14',
+        term: 'Ensure test isolation',
+        ipa: '/ɪnˈʃʊər test ˌaɪsəˈleɪʃən/',
+        tag: 'Test architecture',
+        meaning: 'Đảm bảo tính độc lập/cô lập giữa các test case (test này không phụ thuộc kết quả hay dữ liệu rác của test khác).',
+        example: 'When designing an automation framework, my top rule is to ensure test isolation. Every test creates its own fresh state and cleans up afterward, so one failing test never causes cascading failures.',
+        mistake: 'Sai: "Make sure tests do not affect each other." → Đúng: "Ensure test isolation so tests can run independently in any order."',
+        question: 'What are the key design principles of a maintainable test automation framework?'
+      },
+      {
+        id: 'c15',
+        term: 'Bridge the gap between QA and Dev',
+        ipa: '/brɪdʒ ðə ɡæp bɪˈtwiːn ˌkjuːˈeɪ ənd dev/',
+        tag: 'Shift-left testing',
+        meaning: 'Thu hẹp khoảng cách, tăng sự phối hợp giữa QA và lập trình viên để cùng sở hữu chất lượng sản phẩm.',
+        example: 'In my last role, I tried to bridge the gap between QA and Dev by pairing with developers on integration test scenarios and sharing clear debugging logs directly in pull requests.',
+        mistake: 'Sai: "Help QA and Dev talk better together." → Đúng: "Bridge the gap between QA and Dev to build shared ownership of quality."',
+        question: 'How do you foster good collaboration between QA engineers and developers?'
+      },
+      // Day 4
+      {
+        id: 'c16',
+        term: 'Catch regressions early',
+        ipa: '/kætʃ rɪˈɡreʃənz ˈɜːli/',
+        tag: 'CI/CD & pipeline stability',
+        meaning: 'Phát hiện sớm các lỗi hồi quy (tính năng cũ bị hỏng do thay đổi code mới) ngay từ giai đoạn PR/CI.',
+        example: 'By running a targeted smoke and API suite on every pull request, we catch regressions early before the code even gets merged into the main branch. This keeps staging stable.',
+        mistake: 'Sai: "Find old bugs that come back early." → Đúng: "Catch regressions early during the PR or CI stage."',
+        question: 'Why is it valuable to run automated checks on every pull request?'
+      },
+      {
+        id: 'c17',
+        term: 'Verify edge cases and negative scenarios',
+        ipa: '/ˈverɪfaɪ edʒ ˈkeɪsɪz ənd ˈneɡətɪv sɪˈnɑːriəʊz/',
+        tag: 'API testing',
+        meaning: 'Kiểm tra các trường hợp biên và kịch bản lỗi (dữ liệu sai, hết hạn token, payload rỗng, mất mạng).',
+        example: 'Happy paths rarely catch production bugs. In my automated tests, I always verify edge cases and negative scenarios—like expired tokens or empty payloads—to make sure the system fails gracefully.',
+        mistake: 'Sai: "Test bad cases and strange data." → Đúng: "Verify edge cases and negative scenarios to ensure graceful error handling."',
+        question: 'How do you design thorough test cases beyond the happy path?'
+      },
+      {
+        id: 'c18',
+        term: 'Use resilient locator strategies',
+        ipa: '/juːz rɪˈzɪliənt ləʊˈkeɪtər ˈstrætədʒiz/',
+        tag: 'Test architecture',
+        meaning: 'Sử dụng chiến lược định vị phần tử UI bền vững (ưu tiên data-testid, role/label thay vì XPath dài).',
+        example: "UI tests often break because of brittle XPaths. To reduce maintenance, I use resilient locator strategies—such as accessibility roles and dedicated test IDs—so small layout updates don't trigger false failures.",
+        mistake: 'Sai: "Choose good selectors that do not break easily." → Đúng: "Use resilient locator strategies to minimize test maintenance."',
+        question: 'How do you prevent UI tests from breaking whenever frontend styling changes?'
+      },
+      {
+        id: 'c19',
+        term: 'Simulate network throttling',
+        ipa: '/ˈsɪmjuleɪt ˈnetwɜːk ˈθrɒtlɪŋ/',
+        tag: 'Test data & mocking',
+        meaning: 'Giả lập tình trạng mạng chậm, chập chờn hoặc độ trễ cao để kiểm tra loading, timeout và retry.',
+        example: 'Since many users access our app on unstable mobile networks, I simulate network throttling in our automated UI and API tests to catch race conditions and poor timeout handling.',
+        mistake: 'Sai: "Fake slow internet to test app." → Đúng: "Simulate network throttling to test app resilience under slow connections."',
+        question: 'How do you test how your application behaves on slow mobile networks?'
+      },
+      {
+        id: 'c20',
+        term: 'Advocate for quality across the team',
+        ipa: '/ˈædvəkeɪt fər ˈkwɒləti əˈkrɒs ðə tiːm/',
+        tag: 'Behavioral/Stakeholder communication',
+        meaning: 'Thúc đẩy tư duy đặt chất lượng lên hàng đầu cho cả nhóm (không coi chất lượng là việc riêng của QA).',
+        example: "As a QA engineer, my job isn't just writing scripts—I advocate for quality across the team. I share test reports transparently and highlight recurring defect patterns in retrospectives.",
+        mistake: 'Sai: "Tell everyone to care more about quality." → Đúng: "Advocate for quality across the team through clear metrics and collaboration."',
+        question: 'What does quality ownership mean to you in an Agile team?'
+      },
+      // Day 5
+      {
+        id: 'c21',
+        term: 'Follow the testing pyramid',
+        ipa: '/ˈfɒləʊ ðə ˈtestɪŋ ˈpɪrəmɪd/',
+        tag: 'Test architecture',
+        meaning: 'Tuân thủ mô hình kim tự tháp kiểm thử (nhiều unit test, vừa đủ API test, ít E2E UI test) để tối ưu tốc độ.',
+        example: 'We follow the testing pyramid to keep our feedback loop fast. We push most business logic checks down to the unit and API layers, and reserve UI automation strictly for critical journeys.',
+        mistake: 'Sai: "Do many API test and less UI test like pyramid." → Đúng: "Follow the testing pyramid to balance test speed, cost, and coverage."',
+        question: 'How do you decide what to automate at the unit, API, and UI levels?'
+      },
+      {
+        id: 'c22',
+        term: 'Triage failed builds',
+        ipa: '/ˈtriːɑːʒ feɪld bɪldz/',
+        tag: 'CI/CD & pipeline stability',
+        meaning: 'Phân loại và xử lý nhanh các bản build/pipeline bị fail (lỗi code, môi trường hay flaky test).',
+        example: 'Every morning, I take turns with my team to triage failed builds from the nightly run. Using trace logs and screenshots, we quickly tag each failure so developers get actionable feedback immediately.',
+        mistake: 'Sai: "Check failed pipeline and divide bugs to people." → Đúng: "Triage failed builds quickly to separate real defects from environment noise."',
+        question: 'What is your morning routine when reviewing nightly automation results?'
+      },
+      {
+        id: 'c23',
+        term: 'Assert on HTTP status codes and headers',
+        ipa: '/əˈsɜːt ɒn ˌeɪtʃtiːtiːˈpiː ˈsteɪtəs kəʊdz ənd ˈhedəz/',
+        tag: 'API testing',
+        meaning: 'Đặt điều kiện kiểm chứng không chỉ trên JSON body mà cả mã HTTP status và các header quan trọng.',
+        example: "In my automated API suites, I don't just check the body payload—I also assert on HTTP status codes and headers. This catches subtle issues like wrong authorization codes or incorrect caching behavior.",
+        mistake: 'Sai: "Check if status code and header is right." → Đúng: "Assert on HTTP status codes and headers as part of API verification."',
+        question: 'What assertions do you typically include in your API automation tests?'
+      },
+      {
+        id: 'c24',
+        term: 'Clean up test artifacts',
+        ipa: '/kliːn ʌp test ˈɑːtɪfækts/',
+        tag: 'Test data & mocking',
+        meaning: 'Dọn dẹp dữ liệu rác, tài khoản tạm, bản ghi database sinh ra sau khi chạy test để môi trường sạch sẽ.',
+        example: 'To prevent our staging database from bloating and causing false failures, we automatically clean up test artifacts in an after-hook or via scheduled teardown scripts once the suite finishes.',
+        mistake: 'Sai: "Delete garbage data after test finish." → Đúng: "Clean up test artifacts after each test run to keep the environment stable."',
+        question: 'How do you keep your staging database clean when running automated tests daily?'
+      },
+      {
+        id: 'c25',
+        term: 'Push back on unrealistic deadlines',
+        ipa: '/pʊʃ bæk ɒn ˌʌnrɪəˈlɪstɪk ˈdedlaɪnz/',
+        tag: 'Behavioral/Stakeholder communication',
+        meaning: 'Từ chối khéo léo/thương lượng lại khi gặp deadline quá gấp không đủ thời gian đảm bảo chất lượng.',
+        example: 'When a stakeholder asks to skip regression testing to hit a launch date, I politely push back on unrealistic deadlines by presenting risk data and proposing a risk-based test plan instead.',
+        mistake: 'Sai: "Refuse the PM when deadline is too short." → Đúng: "Push back on unrealistic deadlines with data and propose alternatives."',
+        question: 'Tell me about a time you had to push back on a release due to quality concerns.'
+      },
+      // Day 6
+      {
+        id: 'c26',
+        term: 'Automate the smoke suite',
+        ipa: '/ˈɔːtəmeɪt ðə sməʊk swiːt/',
+        tag: 'CI/CD & pipeline stability',
+        meaning: 'Tự động hóa bộ kiểm thử khói (các luồng cốt lõi nhất) để kiểm tra sức khỏe bản build ngay sau deploy.',
+        example: 'Whenever we start automation on a new project, my first step is to automate the smoke suite and hook it into the deployment pipeline so the team knows within five minutes if core flows are healthy.',
+        mistake: 'Sai: "Make automation for smoke test suit." → Đúng: "Automate the smoke suite (đọc suite là /swiːt/)."',
+        question: 'What is the very first thing you automate on a brand new project?'
+      },
+      {
+        id: 'c27',
+        term: 'Eliminate hardcoded waits',
+        ipa: '/ɪˈlɪmɪneɪt ˌhɑːdˈkəʊdɪd weɪts/',
+        tag: 'Test architecture',
+        meaning: 'Loại bỏ hoàn toàn các lệnh chờ cứng theo thời gian (sleep) và thay bằng chờ động theo điều kiện.',
+        example: 'A major reason our legacy tests were flaky and slow was excessive sleep commands. I refactored the framework to eliminate hardcoded waits and replaced them with explicit condition-based waits.',
+        mistake: 'Sai: "Remove fixed time wait like sleep." → Đúng: "Eliminate hardcoded waits in favor of dynamic or explicit waits."',
+        question: 'How do you deal with timing issues and race conditions in UI automation?'
+      },
+      {
+        id: 'c28',
+        term: 'Isolate the failing component',
+        ipa: '/ˈaɪsəleɪt ðə ˈfeɪlɪŋ kəmˈpəʊnənt/',
+        tag: 'Root-cause analysis',
+        meaning: 'Khoanh vùng thành phần gây lỗi (frontend UI, API gateway, backend hay database) thay vì đoán mò.',
+        example: "When an end-to-end test fails, I use browser DevTools and direct API requests to isolate the failing component. If the API returns a 500 error in Postman, I immediately know it's a backend issue.",
+        mistake: 'Sai: "Find which part is broken." → Đúng: "Isolate the failing component before logging the defect."',
+        question: 'How do you determine whether a bug belongs to frontend or backend?'
+      },
+      {
+        id: 'c29',
+        term: 'Generate dynamic test data',
+        ipa: '/ˈdʒenəreɪt daɪˈnæmɪk test ˈdeɪtə/',
+        tag: 'Test data & mocking',
+        meaning: 'Tự động sinh dữ liệu kiểm thử ngẫu nhiên/duy nhất (Faker) mỗi lần chạy để tránh trùng lặp dữ liệu.',
+        example: 'Instead of reusing static emails that fail on the second run, I generate dynamic test data using libraries like Faker. This guarantees every test run gets fresh, unique inputs.',
+        mistake: 'Sai: "Create random data every time test run." → Đúng: "Generate dynamic test data to prevent duplicate-data conflicts."',
+        question: 'How do you avoid unique-constraint errors when running tests multiple times?'
+      },
+      {
+        id: 'c30',
+        term: 'Translate technical risks into business impact',
+        ipa: '/trænsˈleɪt ˈteknɪkəl rɪsks ˈɪntə ˈbɪznəs ˈɪmpækt/',
+        tag: 'Behavioral/Stakeholder communication',
+        meaning: 'Diễn giải rủi ro kỹ thuật sang tác động kinh doanh dễ hiểu khi báo cáo cho PM hoặc lãnh đạo.',
+        example: 'When communicating with product stakeholders, I always translate technical risks into business impact. Instead of just saying a webhook failed, I explain that customers could be charged twice.',
+        mistake: 'Sai: "Explain tech bugs easily for PM." → Đúng: "Translate technical risks into business impact for non-technical stakeholders."',
+        question: 'How do you explain a critical technical defect to a non-technical stakeholder?'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'qa_collocation_studio_v1';
+    let state = {
+      items: [],
+      srs: {},        // { [id]: { status: 'new'|'again'|'good'|'easy', nextReview: timestamp, interval: days } }
+      sentences: {},  // { [id]: [{ text, date }] }
+      streak: { count: 1, lastDate: '' },
+      theme: 'dark'
+    };
+
+    let filteredItems = [];
+    let currentCardIndex = 0;
+    let isFlipped = false;
+
+    let quizItem = null;
+    let quizAnswered = false;
+    let quizScore = { correct: 0, total: 0 };
+
+    let practiceItem = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = {
+            items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : [...INITIAL_DATA],
+            srs: parsed.srs || {},
+            sentences: parsed.sentences || {},
+            streak: parsed.streak || { count: 1, lastDate: todayStr() },
+            theme: parsed.theme || 'dark'
+          };
+        } else {
+          state.items = [...INITIAL_DATA];
+          state.streak = { count: 1, lastDate: todayStr() };
+          saveState();
+        }
+      } catch (e) {
+        state.items = [...INITIAL_DATA];
+      }
+      updateStreak();
+      applyTheme(state.theme);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Could not save to localStorage', e);
+      }
+      updateStats();
+    }
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function updateStreak() {
+      const today = todayStr();
+      if (!state.streak.lastDate) {
+        state.streak = { count: 1, lastDate: today };
+        return;
+      }
+      if (state.streak.lastDate === today) return;
+      const last = new Date(state.streak.lastDate);
+      const curr = new Date(today);
+      const diffDays = Math.round((curr - last) / (1000 * 60 * 60 * 24));
+      if (diffDays === 1) {
+        state.streak.count += 1;
+      } else if (diffDays > 1) {
+        state.streak.count = 1;
+      }
+      state.streak.lastDate = today;
+      saveState();
+    }
+
+    // =========================================================================
+    // 3. THEME & UTILS
+    // =========================================================================
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const btn = document.getElementById('theme-btn');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        btn.textContent = '☀️';
+      } else {
+        html.classList.remove('dark');
+        btn.textContent = '🌙';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.theme);
+      saveState();
+    }
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt không hỗ trợ đọc tự động.', '⚠️');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakTerm() {
+      const item = filteredItems[currentCardIndex];
+      if (item) speakText(item.term);
+    }
+
+    function speakExample() {
+      const item = filteredItems[currentCardIndex];
+      if (item) speakText(item.example);
+    }
+
+    // =========================================================================
+    // 4. STATS & FILTERING
+    // =========================================================================
+    function isDue(id) {
+      const record = state.srs[id];
+      if (!record) return true;
+      return record.nextReview <= Date.now();
+    }
+
+    function updateStats() {
+      const total = state.items.length;
+      let due = 0;
+      let mastered = 0;
+      state.items.forEach(it => {
+        if (isDue(it.id)) due++;
+        if (state.srs[it.id]?.status === 'easy') mastered++;
+      });
+      const totalSentences = Object.values(state.sentences).reduce((acc, arr) => acc + arr.length, 0);
+      const pct = total ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-due').textContent = due;
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-percent').textContent = `(${pct}%)`;
+      document.getElementById('mastery-bar').style.width = `${pct}%`;
+      document.getElementById('stat-sentences').textContent = totalSentences;
+      document.getElementById('streak-count').textContent = state.streak.count;
+    }
+
+    function getFilteredList(onlyDue = false) {
+      const topic = document.getElementById('topic-filter').value;
+      return state.items.filter(it => {
+        const matchTopic = topic === 'ALL' || it.tag === topic;
+        const matchDue = !onlyDue || isDue(it.id);
+        return matchTopic && matchDue;
+      });
+    }
+
+    function onFilterChange() {
+      const dueOnly = document.getElementById('srs-due-only').checked;
+      filteredItems = getFilteredList(dueOnly);
+      currentCardIndex = 0;
+      renderFlashcard();
+      renderLibrary();
+      loadNextQuiz();
+      if (!practiceItem || (document.getElementById('topic-filter').value !== 'ALL' && practiceItem.tag !== document.getElementById('topic-filter').value)) {
+        nextPracticeItem();
+      }
+    }
+
+    function shuffleDeck() {
+      for (let i = filteredItems.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredItems[i], filteredItems[j]] = [filteredItems[j], filteredItems[i]];
+      }
+      currentCardIndex = 0;
+      renderFlashcard();
+      showToast('Đã trộn ngẫu nhiên bộ thẻ!', '🔀');
+    }
+
+    // =========================================================================
+    // 5. TABS
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition bg-brand-600 text-white';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+
+      if (tabName === 'quiz' && !quizItem) loadNextQuiz();
+      if (tabName === 'practice' && !practiceItem) nextPracticeItem();
+      if (tabName === 'library') renderLibrary();
+    }
+
+    // =========================================================================
+    // 6. FLASHCARD SRS
+    // =========================================================================
+    function renderFlashcard() {
+      const stage = document.getElementById('fc-stage');
+      const empty = document.getElementById('fc-empty');
+      const counter = document.getElementById('fc-counter');
+
+      if (!filteredItems.length) {
+        stage.classList.add('hidden');
+        empty.classList.remove('hidden');
+        counter.textContent = '0 / 0';
+        return;
+      }
+
+      stage.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      if (currentCardIndex >= filteredItems.length) currentCardIndex = 0;
+      const item = filteredItems[currentCardIndex];
+
+      isFlipped = false;
+      document.getElementById('fc-inner').classList.remove('rotate-y-180');
+
+      counter.textContent = `Thẻ ${currentCardIndex + 1} / ${filteredItems.length}`;
+      document.getElementById('fc-tag').textContent = item.tag;
+      document.getElementById('fc-term').textContent = item.term;
+      document.getElementById('fc-ipa').textContent = item.ipa || '';
+      document.getElementById('fc-back-term').textContent = item.term;
+      document.getElementById('fc-meaning').textContent = item.meaning;
+      document.getElementById('fc-example').textContent = item.example;
+      document.getElementById('fc-mistake').textContent = item.mistake || 'Không có ghi chú lỗi.';
+
+      const srsRec = state.srs[item.id];
+      const badge = document.getElementById('fc-srs-badge');
+      if (!srsRec) {
+        badge.textContent = 'Mới';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+      } else if (srsRec.status === 'again') {
+        badge.textContent = 'Cần ôn lại';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300';
+      } else if (srsRec.status === 'good') {
+        badge.textContent = 'Đang nhớ';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300';
+      } else {
+        badge.textContent = 'Thuộc làu';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
+      }
+    }
+
+    function flipCard() {
+      if (!filteredItems.length) return;
+      isFlipped = !isFlipped;
+      document.getElementById('fc-inner').classList.toggle('rotate-y-180', isFlipped);
+    }
+
+    function nextCard() {
+      if (!filteredItems.length) return;
+      currentCardIndex = (currentCardIndex + 1) % filteredItems.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      if (!filteredItems.length) return;
+      currentCardIndex = (currentCardIndex - 1 + filteredItems.length) % filteredItems.length;
+      renderFlashcard();
+    }
+
+    function rateCard(level) {
+      if (!filteredItems.length) return;
+      const item = filteredItems[currentCardIndex];
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+
+      if (level === 'again') {
+        state.srs[item.id] = { status: 'again', interval: 0, nextReview: now };
+        showToast('Sẽ ôn lại thẻ này sớm!', '😵');
+      } else if (level === 'good') {
+        state.srs[item.id] = { status: 'good', interval: 1, nextReview: now + dayMs };
+        showToast('Đã hẹn ôn lại sau 1 ngày!', '🤔');
+      } else {
+        const prevInterval = state.srs[item.id]?.interval || 0;
+        const nextInterval = prevInterval >= 3 ? Math.min(prevInterval + 2, 7) : 3;
+        state.srs[item.id] = { status: 'easy', interval: nextInterval, nextReview: now + nextInterval * dayMs };
+        showToast(`Thuộc làu! Ôn lại sau ${nextInterval} ngày.`, '🤩');
+      }
+      saveState();
+
+      if (document.getElementById('srs-due-only').checked && level !== 'again') {
+        filteredItems = getFilteredList(true);
+        if (currentCardIndex >= filteredItems.length) currentCardIndex = 0;
+        renderFlashcard();
+      } else {
+        nextCard();
+      }
+    }
+
+    // Keyboard shortcut for flashcard
+    document.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement.tagName.toLowerCase();
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
+      if (document.getElementById('tab-flashcard').classList.contains('hidden')) return;
+      if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+      if (e.code === 'ArrowRight') nextCard();
+      if (e.code === 'ArrowLeft') prevCard();
+    });
+
+    // =========================================================================
+    // 7. FILL-IN-THE-BLANK QUIZ
+    // =========================================================================
+    function maskTermInSentence(sentence, term) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'i');
+      if (regex.test(sentence)) {
+        return sentence.replace(regex, '_________________');
+      }
+      // Fallback: mask partial first 2 words if inflected
+      const words = term.split(' ');
+      if (words.length >= 2) {
+        const partial = words.slice(1).join(' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const pRegex = new RegExp(`\\w+\\s+${partial}`, 'i');
+        if (pRegex.test(sentence)) return sentence.replace(pRegex, '_________________');
+      }
+      return `${sentence}  (Điền cụm phù hợp nhất: _________________)`;
+    }
+
+    function loadNextQuiz() {
+      const pool = getFilteredList(false);
+      if (pool.length < 1) return;
+      quizAnswered = false;
+      quizItem = pool[Math.floor(Math.random() * pool.length)];
+
+      document.getElementById('quiz-tag').textContent = quizItem.tag;
+      document.getElementById('quiz-sentence').textContent = maskTermInSentence(quizItem.example, quizItem.term);
+      document.getElementById('quiz-hint').textContent = '';
+      document.getElementById('quiz-feedback').classList.add('hidden');
+
+      // Build 4 options
+      const distractors = state.items
+        .filter(x => x.id !== quizItem.id)
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3);
+      const options = [quizItem, ...distractors].sort(() => 0.5 - Math.random());
+
+      const container = document.getElementById('quiz-options');
+      container.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt text-left p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-brand-500 text-sm font-medium transition';
+        btn.textContent = opt.term;
+        btn.onclick = () => answerQuiz(opt, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function showQuizHint() {
+      if (!quizItem) return;
+      document.getElementById('quiz-hint').textContent = `Gợi ý nghĩa: ${quizItem.meaning}`;
+    }
+
+    function answerQuiz(selected, btnEl) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      quizScore.total++;
+
+      const feedback = document.getElementById('quiz-feedback');
+      const buttons = document.querySelectorAll('.quiz-opt');
+
+      buttons.forEach(b => {
+        b.disabled = true;
+        if (b.textContent === quizItem.term) {
+          b.className = 'quiz-opt text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 text-sm font-semibold';
+        }
+      });
+
+      if (selected.id === quizItem.id) {
+        quizScore.correct++;
+        feedback.className = 'rounded-2xl p-4 text-sm bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/20';
+        feedback.innerHTML = `<strong>Chính xác! 🎉</strong><p class="mt-1">${quizItem.meaning}</p>`;
+      } else {
+        btnEl.className = 'quiz-opt text-left p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-200 text-sm font-medium';
+        feedback.className = 'rounded-2xl p-4 text-sm bg-rose-50 dark:bg-rose-500/10 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/20';
+        feedback.innerHTML = `<strong>Chưa đúng rồi!</strong> Đáp án đúng là <strong>${quizItem.term}</strong>.<p class="mt-1">${quizItem.meaning}</p>`;
+      }
+
+      document.getElementById('quiz-score').textContent = `Điểm: ${quizScore.correct} / ${quizScore.total}`;
+      feedback.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. ACTIVE RECALL / SENTENCE BUILDER
+    // =========================================================================
+    function nextPracticeItem() {
+      const pool = getFilteredList(false);
+      if (!pool.length) return;
+      practiceItem = pool[Math.floor(Math.random() * pool.length)];
+
+      document.getElementById('pr-tag').textContent = practiceItem.tag;
+      document.getElementById('pr-term').textContent = practiceItem.term;
+      document.getElementById('pr-meaning').textContent = practiceItem.meaning;
+      document.getElementById('pr-question').textContent = practiceItem.question || `Can you share an example of how you apply "${practiceItem.term}" in your work?`;
+      document.getElementById('pr-sample').textContent = practiceItem.example;
+      document.getElementById('pr-sample-box').classList.add('hidden');
+      document.getElementById('pr-input').value = '';
+      renderPracticeHistory();
+    }
+
+    function toggleSampleAnswer() {
+      document.getElementById('pr-sample-box').classList.toggle('hidden');
+    }
+
+    function saveUserSentence() {
+      if (!practiceItem) return;
+      const text = document.getElementById('pr-input').value.trim();
+      if (!text) {
+        showToast('Hãy nhập câu trả lời của bạn trước nhé!', '⚠️');
+        return;
+      }
+      if (!state.sentences[practiceItem.id]) state.sentences[practiceItem.id] = [];
+      state.sentences[practiceItem.id].unshift({
+        text,
+        date: new Date().toLocaleDateString('vi-VN')
+      });
+      document.getElementById('pr-input').value = '';
+      saveState();
+      renderPracticeHistory();
+      showToast('Đã lưu câu trả lời phỏng vấn của bạn!', '💾');
+    }
+
+    function renderPracticeHistory() {
+      const container = document.getElementById('pr-history');
+      if (!practiceItem) return;
+      const list = state.sentences[practiceItem.id] || [];
+      if (!list.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">Bạn chưa lưu câu nào cho cụm từ này.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((s, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex justify-between gap-3">
+          <div>
+            <p class="text-sm text-slate-800 dark:text-slate-100">${escapeHtml(s.text)}</p>
+            <span class="text-[11px] text-slate-400">${s.date}</span>
+          </div>
+          <button onclick="deleteSentence('${practiceItem.id}', ${idx})" class="text-xs text-slate-400 hover:text-rose-500 h-fit" title="Xóa">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteSentence(id, idx) {
+      if (!state.sentences[id]) return;
+      state.sentences[id].splice(idx, 1);
+      saveState();
+      renderPracticeHistory();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 9. LIBRARY
+    // =========================================================================
+    function renderLibrary() {
+      const query = (document.getElementById('lib-search').value || '').trim().toLowerCase();
+      const pool = getFilteredList(false).filter(it =>
+        !query ||
+        it.term.toLowerCase().includes(query) ||
+        it.meaning.toLowerCase().includes(query) ||
+        it.tag.toLowerCase().includes(query)
+      );
+      const grid = document.getElementById('lib-grid');
+      if (!pool.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-400">Không tìm thấy collocation nào phù hợp.</div>`;
+        return;
+      }
+      grid.innerHTML = pool.map(it => {
+        const srsStatus = state.srs[it.id]?.status || 'new';
+        const statusDot = srsStatus === 'easy' ? 'bg-emerald-500' : srsStatus === 'good' ? 'bg-amber-500' : srsStatus === 'again' ? 'bg-rose-500' : 'bg-slate-300 dark:bg-slate-600';
+        const sentCount = (state.sentences[it.id] || []).length;
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(it.tag)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full ${statusDot}" title="Trạng thái SRS"></span>
+                  <button onclick="speakText('${it.term.replace(/'/g, "\\'")}')" class="text-xs hover:scale-110 transition" title="Nghe">🔊</button>
+                </div>
+              </div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">${escapeHtml(it.term)}</h3>
+              <p class="text-xs text-slate-400 font-mono">${escapeHtml(it.ipa || '')}</p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(it.meaning)}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
+              <span>${sentCount > 0 ? `✍️ ${sentCount} câu đã đặt` : 'Chưa đặt câu'}</span>
+              <button onclick="openItemInPractice('${it.id}')" class="text-brand-600 dark:text-brand-400 font-medium hover:underline">Luyện đặt câu →</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openItemInPractice(id) {
+      const found = state.items.find(x => x.id === id);
+      if (!found) return;
+      practiceItem = found;
+      switchTab('practice');
+      document.getElementById('pr-tag').textContent = practiceItem.tag;
+      document.getElementById('pr-term').textContent = practiceItem.term;
+      document.getElementById('pr-meaning').textContent = practiceItem.meaning;
+      document.getElementById('pr-question').textContent = practiceItem.question || `Can you share an example of how you apply "${practiceItem.term}" in your work?`;
+      document.getElementById('pr-sample').textContent = practiceItem.example;
+      document.getElementById('pr-sample-box').classList.add('hidden');
+      renderPracticeHistory();
+    }
+
+    // =========================================================================
+    // 10. ADD LESSON MODAL (IMPORT JSON) & EXPORT
+    // =========================================================================
+    function openAddModal() {
+      document.getElementById('import-error').classList.add('hidden');
+      document.getElementById('add-modal').classList.remove('hidden');
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+
+    function copyPromptTemplate() {
+      const prompt = `Hãy tạo 5 English Collocations mới (không trùng bài cũ) dùng trong phỏng vấn Automation QA (API testing, shift-left testing, CI/CD & pipeline stability, test architecture, root-cause analysis, test data & mocking, behavioral/stakeholder communication). Trả về ĐÚNG định dạng JSON Array để tôi dán vào web học tập:\n[\n  {\n    "term": "...",\n    "ipa": "/.../",\n    "tag": "...",\n    "meaning": "Nghĩa tiếng Việt ngắn gọn",\n    "example": "Câu trả lời phỏng vấn mẫu bằng tiếng Anh (2-3 câu)",\n    "mistake": "Sai: ... -> Đúng: ...",\n    "question": "1 câu hỏi phỏng vấn gợi ý bằng tiếng Anh"\n  }\n]`;
+      const ta = document.createElement('textarea');
+      ta.value = prompt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Đã copy prompt tạo bài mới cho AI!', '📋');
+    }
+
+    function importNewLessons() {
+      const raw = document.getElementById('import-input').value.trim();
+      const errEl = document.getElementById('import-error');
+      errEl.classList.add('hidden');
+
+      if (!raw) {
+        errEl.textContent = 'Vui lòng dán dữ liệu JSON trước khi thêm.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (!Array.isArray(parsed)) throw new Error('Dữ liệu phải là một mảng JSON [...]');
+
+        let added = 0;
+        parsed.forEach(item => {
+          if (!item.term || !item.meaning || !item.example) return;
+          const exists = state.items.some(x => x.term.toLowerCase() === item.term.toLowerCase());
+          if (!exists) {
+            state.items.unshift({
+              id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              term: item.term.trim(),
+              ipa: item.ipa || '',
+              tag: item.tag || 'API testing',
+              meaning: item.meaning.trim(),
+              example: item.example.trim(),
+              mistake: item.mistake || '',
+              question: item.question || ''
+            });
+            added++;
+          }
+        });
+
+        if (added === 0) {
+          errEl.textContent = 'Không có collocation mới nào được thêm (có thể bị trùng hoặc thiếu trường term/meaning/example).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        saveState();
+        document.getElementById('import-input').value = '';
+        closeAddModal();
+        onFilterChange();
+        showToast(`Đã thêm thành công ${added} collocations mới!`, '🎉');
+      } catch (e) {
+        errEl.textContent = 'Lỗi định dạng JSON: ' + e.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `qa-collocations-backup-${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file sao lưu JSON!', '⬇️');
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateStats();
+      filteredItems = getFilteredList(false);
+      renderFlashcard();
+      loadNextQuiz();
+      nextPracticeItem();
+      renderLibrary();
+    });
+  </script>
+</body>
+</html>

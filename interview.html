@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interview Ready: phỏng vấn tiếng Anh cho QA</title>
+<meta name="claude:search" content="English job interview practice for QA testers, explained in Vietnamese. Fifteen common questions with dictation, shadowing, translation, sentence writing and a mock interview with Claude, plus spaced review.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f8;--card:#fff;--ink:#14263a;--mute:#566779;--line:#d3dde5;--pass:#0f7a55;--on:#fff;--acc:#2f55c7;--bubble:#e7edfb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a26;--card:#172535;--ink:#e8eff6;--mute:#9db0c2;--line:#2c3f54;--pass:#4fce9d;--on:#08231a;--acc:#94adff;--bubble:#22355a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a26;--card:#172535;--ink:#e8eff6;--mute:#9db0c2;--line:#2c3f54;--pass:#4fce9d;--on:#08231a;--acc:#94adff;--bubble:#22355a}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+.wrap{max-width:920px;margin:auto;padding:24px 16px;display:grid;gap:24px;grid-template-columns:250px minmax(0,1fr)}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:2}}
+h1{font-size:1.4rem;line-height:1.25;margin:0 0 4px}
+h2{font-size:1.8rem;line-height:1.25;margin:4px 0 16px}
+h3{font-size:1rem;margin:24px 0 8px}
+p{margin:0}.mute{color:var(--mute);font-size:.9rem}
+.week{margin-top:14px;font-size:.85rem;color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;cursor:pointer;padding:8px 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.row button{padding:6px 0}
+.row .ok{background:var(--pass);border-color:var(--pass);color:var(--on)}
+.row .cur{outline:2px solid var(--ink);outline-offset:1px;font-weight:700}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:1.08rem;font-weight:500}
+li button{font-size:.85rem;padding:4px 10px}
+.bubble{background:var(--bubble);border-radius:16px 16px 16px 4px;padding:14px 16px}
+.bubble button{margin-top:10px;font-size:.85rem;padding:4px 10px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+#done{background:var(--pass);border-color:var(--pass);color:var(--on);font-weight:700;margin-left:auto}
+.tabs,#step .bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.on{border-color:var(--acc);background:var(--bubble);font-weight:700}
+textarea{display:block;width:100%;min-height:90px;margin:12px 0 8px;padding:10px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+#out,.log p{white-space:pre-wrap;margin-top:10px}
+.log p{padding:10px 14px;border-radius:12px;background:var(--bubble)}
+.log p.me{background:var(--bg);margin-left:32px}
+.blur li span,.blur .bubble p{filter:blur(6px)}
+mark{background:#ffd9d4;color:#5c120c}
+li span{font-weight:400}li b{font-weight:700;color:var(--acc)}
+select{font:inherit;color:inherit;background:var(--card);max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+<h1>Interview Ready</h1>
+<p class="mute">Câu mẫu chỉ là khung. Hãy đổi thành chuyện thật của bạn.</p>
+<p class="mute" id="count" aria-live="polite"></p>
+<div id="review"></div><div id="grid"></div>
+<p class="mute" id="note" style="margin-top:12px"></p>
+</aside>
+<main>
+<p class="mute" id="meta"></p><h2 id="title"></h2>
+<p class="mute">Giọng đọc: <select id="voice"></select></p><div class="tabs" id="tabs"></div><div id="step"></div>
+<div class="nav"><button id="prev">Bài trước</button><button id="next">Bài sau</button><button id="done" disabled>Đã học xong</button></div>
+</main>
+</div>
+<script>
+const RAW=`Chưa nghe rõ, cần câu giờ|C|Sorry, could you…?~That’s a good question. Let me…~Do you mean…?|That’s a good question. Let me think for a second. Do you mean test automation or testing in general?|Nói 3 cách câu giờ khi chưa có ý.
+Tell me about yourself|C|I’m a… with experience in…~I mainly work with…~Right now, I’m looking for…|I’m a senior automation tester with experience in education, energy, banking and fintech. I mainly work with Playwright and TypeScript. I do both manual and automation testing. Right now, I’m looking for a remote QA role.|Nói trong 45 giây: bạn là ai, giỏi gì, muốn gì.
+Walk me through your experience|C|At…, I tested…~I worked in a team of…~I was responsible for…|I’ve worked in several domains. At Techcom Securities, I tested certificates of deposit, stocks and bonds. At VietSoftware International, I worked on an energy platform. At BlueOC, I tested education apps on web and mobile.|Kể 3 dự án theo đúng thứ tự thời gian, mỗi dự án 2 câu.
+Vì sao ứng tuyển, vì sao remote|C|I’m looking for… because…~Remote work matters to me…~What attracts me to this role is…|I want a new challenge in automation. To be honest, remote work is also a real factor for me. I’ve worked with foreign teams before, and I can handle daily meetings in English.|Thêm lý do thật của bạn sau “because”.
+Điểm mạnh và điểm yếu|C|One of my strengths is…~One area I’m improving is…~To work on it, I…|One of my strengths is root cause analysis. One area I’m improving is my spoken English. To work on it, I practise short answers and record myself.|Đổi thành điểm mạnh và điểm yếu thật của bạn.
+How do you test a new feature?|M|First, I read…~Then I write test cases for…~I focus on… first.|First, I read the requirements and ask questions. Then I write test cases for the main flow, edge cases and errors. I focus on the riskiest parts first, such as money calculations.|Áp dụng cho tính năng chứng chỉ tiền gửi.
+Tell me about your framework|A|I built… using…~It follows…~We use it to…|I built an automation framework for a certificate of deposit feature with Playwright and TypeScript. It follows the Page Object Model. It sets up test data through APIs, supports data-driven testing and runs in CI/CD.|Giải thích kiến trúc trong 60 giây.
+Flaky test và selector|A|First, I check whether…~The root cause is usually…~To fix it, I…|First, I check whether it’s the test, the data or the environment. The root cause is often timing or a weak selector. To fix it, I use stable locators and custom wait conditions instead of fixed waits.|Kể một flaky test bạn đã sửa.
+API và database|C|I test APIs to check…~I use SQL to…~I also verify that…|I test APIs to check the responses and the data mapping. I use SQL to query and create test data, and to verify the database. This helps me find bugs that the UI can hide.|Kể một bug bạn tìm ra nhờ API hoặc database.
+How do you use AI in testing?|A|I use AI tools to…~It helps me…, but I still…~For example,…|I use AI tools like Antigravity and Rovo in my work. I can set up agentic workflows and self-healing test selectors. AI saves time, but I still review the results myself.|Nêu một ví dụ thật bạn đã dùng AI.
+STAR: thử thách kỹ thuật|A|The challenge was…~So I…~As a result,…|We were testing certificates of deposit, and some cases depended on future dates. The challenge was that we couldn’t just wait. So I mocked the system date. As a result, we could test those cases right away.|Sửa lại cho đúng chuyện thật: tình huống, việc bạn làm, kết quả.
+STAR: bất đồng với developer|C|We disagreed about…~I showed…~In the end, we agreed to…|Once, a developer and I disagreed about whether something was a bug. I showed the requirement, the steps and a video. We asked the product owner, and in the end we agreed to fix it.|Thay bằng chuyện thật của bạn.
+STAR: bug lọt production|C|We missed…~I immediately…~Since then, I…|We once missed a bug that reached production. I immediately reproduced it, reported the impact and verified the fix. Then I added the case to our regression tests.|Thay bằng chuyện thật của bạn.
+Deadline gấp|C|I prioritise…~I communicate… early.~If we can’t test everything,…|When time is tight, I prioritise the critical flows. I tell the team early what I can and can’t cover. Then we decide together if the risk is acceptable.|Kể một lần bạn bị ép deadline.
+Câu hỏi ngược và kết thúc|C|Could you tell me about…?~What does success look like…?~Thank you for your time.|Yes, I have two questions. Could you tell me about your QA process? What does success look like in the first three months? Thank you for your time.|Chuẩn bị 2 câu hỏi thật cho công ty bạn ứng tuyển.`;
+const L=RAW.split("\n").map(s=>s.split("|"));
+const WEEKS=["Mở đầu","Kỹ thuật","Tình huống và kết thúc"];
+const TAG={C:"Câu chung",M:"Manual",A:"Automation"};
+const $=id=>document.getElementById(id);
+const VI=`Câu hỏi hay đấy. Cho tôi nghĩ một chút. Ý anh/chị là automation hay kiểm thử nói chung?
+Tôi là senior automation tester, từng làm mảng giáo dục, năng lượng, ngân hàng và fintech. Tôi chủ yếu dùng Playwright và TypeScript. Tôi làm cả manual lẫn automation. Hiện tôi đang tìm một vị trí QA làm từ xa.
+Tôi đã làm ở nhiều lĩnh vực. Ở Techcom Securities, tôi test chứng chỉ tiền gửi, cổ phiếu và trái phiếu. Ở VietSoftware International, tôi làm một nền tảng năng lượng. Ở BlueOC, tôi test ứng dụng giáo dục trên web và mobile.
+Tôi muốn một thử thách mới về automation. Thật lòng thì làm từ xa cũng là một yếu tố quan trọng với tôi. Tôi đã từng làm với team nước ngoài và họp hằng ngày bằng tiếng Anh được.
+Một điểm mạnh của tôi là phân tích nguyên nhân gốc. Điểm tôi đang cải thiện là nói tiếng Anh. Để cải thiện, tôi luyện trả lời ngắn và tự ghi âm.
+Đầu tiên tôi đọc requirement và hỏi lại. Sau đó tôi viết test case cho luồng chính, trường hợp biên và lỗi. Tôi ưu tiên phần rủi ro nhất, ví dụ tính toán tiền.
+Tôi xây framework automation cho tính năng chứng chỉ tiền gửi bằng Playwright và TypeScript. Nó theo Page Object Model. Nó tạo dữ liệu test qua API, hỗ trợ data-driven và chạy trên CI/CD.
+Đầu tiên tôi xem lỗi do test, dữ liệu hay môi trường. Nguyên nhân thường là timing hoặc selector yếu. Để sửa, tôi dùng locator ổn định và điều kiện chờ tùy chỉnh thay vì chờ cứng.
+Tôi test API để kiểm tra response và API mapping. Tôi dùng SQL để truy vấn, tạo dữ liệu test và kiểm tra database. Nhờ vậy tôi tìm được những bug mà UI có thể che mất.
+Tôi dùng công cụ AI như Antigravity và Rovo trong công việc. Tôi làm được agentic workflow và selector tự sửa. AI tiết kiệm thời gian, nhưng tôi vẫn tự kiểm tra kết quả.
+Khi test chứng chỉ tiền gửi, một số case phụ thuộc vào ngày trong tương lai. Khó ở chỗ không thể ngồi chờ. Nên tôi mock ngày hệ thống. Nhờ vậy team test được các case đó ngay.
+Có lần tôi và một developer bất đồng về việc đó có phải bug không. Tôi đưa ra requirement, các bước tái hiện và video. Chúng tôi hỏi product owner và cuối cùng thống nhất sửa.
+Có lần bọn tôi để lọt một bug lên production. Tôi tái hiện ngay, báo mức ảnh hưởng và verify bản sửa. Sau đó tôi thêm case đó vào regression test.
+Khi gấp, tôi ưu tiên các luồng quan trọng. Tôi báo team sớm phần nào test được, phần nào không. Sau đó cả team quyết định rủi ro có chấp nhận được không.
+Vâng, tôi có hai câu hỏi. Anh/chị chia sẻ về quy trình QA được không? Thế nào là làm tốt trong ba tháng đầu? Cảm ơn anh/chị đã dành thời gian.`.split("\n");
+const STEPS=["1. Nghe chép","2. Shadowing","3. Dịch","4. Đặt câu","5. Phỏng vấn thử"];
+const LEVEL=["Ask exactly one easy interview question, then end after the answer.","Ask a main question and 2 to 3 natural follow-ups.","Ask tough, unexpected follow-ups, challenge vague answers, 4 to 5 turns."];
+let S={},cur=1,step=0,picked=false,col=null,ready=false,sample=null,mic=null,listening=false,level=0,chat=[],ctl=null;
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+try{S=JSON.parse(localStorage.getItem("qa30v2"))||Object.fromEntries(JSON.parse(localStorage.getItem("qa30")||"[]").map(n=>[n,{r:0,due:today()}]))}catch(e){}
+const cache=()=>{try{localStorage.setItem("qa30v2",JSON.stringify(S))}catch(e){}};
+const due=n=>S[n]&&S[n].r<5&&S[n].due<=today();
+const todo=()=>{for(let i=1;i<=L.length;i++)if(!S[i])return i;return L.length};
+function say(t,rate=.95){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/…/g," "));const v=speechSynthesis.getVoices().find(x=>x.name===$("voice").value);if(v)u.voice=v;u.lang=v?v.lang:"en-US";u.rate=rate;speechSynthesis.speak(u)}
+function voices(){const V=speechSynthesis.getVoices().filter(v=>v.name&&/^en/i.test(v.lang)),score=v=>(/natural|neural|premium|enhanced/i.test(v.name)?4:0)+(/google|samantha|daniel/i.test(v.name)?2:0)+(/US/.test(v.lang)?1:0);V.sort((a,b)=>score(b)-score(a));$("voice").replaceChildren(...V.map(v=>new Option(v.name,v.name)));let k;try{k=localStorage.getItem("qa30voice")}catch(e){}if(V.some(v=>v.name===k))$("voice").value=k}
+if(window.speechSynthesis){voices();speechSynthesis.onvoiceschanged=voices;$("voice").onchange=e=>{try{localStorage.setItem("qa30voice",e.target.value)}catch(x){}say("Could you help me with this, please?")}}
+const WEAK=new Set("a an the to of in on at for from by with and or but if is are am was were be been i you he she it we they me my your our their this that can could will would should do does did have has had us him her them as so than i’m i’ll i’d i’ve it’s we’re we’d".split(" "));
+function rich(t){const f=el("span",""),w=t.split(" ");w.forEach((x,i)=>{const k=x.toLowerCase().replace(/[^a-z0-9’]/g,"");f.append(k&&!WEAK.has(k)?el("b",x):x,/,$/.test(x)?" /":"",i<w.length-1?" ":"")});f.append(/\?$/.test(t)?(/(^|[.:] )(what|which|how|why|where|when|who)\b[^.]*\?$/i.test(t)?" ↘":" ↗"):/[.!]$/.test(t)?" ↘":"");return f}
+const FULL=`Sorry, could you repeat the last part?~That’s a good question. Let me think about it for a second.~Do you mean on my current project?
+I’m a QA engineer with experience in web and mobile testing.~I mainly work with Playwright and TypeScript.~Right now, I’m looking for a role where I can grow in automation.
+At Techcom Securities, I tested both the back office and the customer portal.~I worked in a team of six people.~I was responsible for UI and API testing.
+I’m looking for a new role because I want to grow as an automation tester.~Remote work matters to me, and I’ve worked with international teams.~What attracts me to this role is the focus on quality.
+One of my strengths is attention to detail.~One area I’m improving is my knowledge of Appium.~To work on it, I practise a little every week.
+First, I read the ticket and the acceptance criteria.~Then I write test cases for happy paths and edge cases.~I focus on the business-critical flows first.
+I built the framework using Playwright and TypeScript.~It follows the Page Object Model, so it’s easy to maintain.~We use it to test the certificate of deposit flows.
+First, I check whether I can reproduce the failure.~The root cause is usually a timing issue.~To fix it, I wait for the right condition, not a fixed time.
+I test APIs to check status codes and business rules.~I use SQL to create test data.~I also verify that the database matches the UI.
+I use AI tools to speed up my testing work.~It helps me write tests faster, but I still review everything.~For example, it can suggest a new selector when one breaks.
+The challenge was testing features that depend on dates.~So I mocked the system date in our tests.~As a result, we didn’t have to wait for real maturity dates.
+We disagreed about the severity of a bug.~I showed the impact on users with clear steps.~In the end, we agreed to fix it before the release.
+We missed a case that wasn’t in the requirements.~I immediately helped the developer reproduce it.~Since then, I always ask about edge cases early.
+I prioritise by risk and user impact.~I communicate the risks early.~If we can’t test everything, I run a smoke test on the key flows.
+Could you tell me about the team I’d work with?~What does success look like in this role?~Thank you for your time. I really enjoyed our conversation.`.split("\n");
+function el(tag,text,fn,cls){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;if(cls)e.className=cls;return e}
+const on=(id,fn)=>$(id).onclick=fn;
+function go(n,st=0){cur=n;step=st;picked=true;render();panel()}
+function vis(){document.querySelectorAll("#step .ai").forEach(e=>e.hidden=!sample);document.querySelectorAll("#step .noai").forEach(e=>e.hidden=!!sample);document.querySelectorAll("#step .mic").forEach(e=>{e.hidden=!mic;e.textContent=listening?"Dừng nói":"Nói"})}
+async function ask(input,show){
+ ctl?.abort();ctl=new AbortController();const c=ctl;
+ try{const r=await sample(input,{signal:c.signal,cache:false,onText:({text})=>show(text)});show(r.text);return r.text}
+ catch(e){if(!c.signal.aborted)show(e.code==="not_granted"?"Bạn chưa cho phép trang dùng Claude.":"Chưa gọi được Claude, thử lại sau.");return null}
+}
+function fix(context){const t=$("in").value.trim(),out=$("out");if(!t)return void(out.textContent="Bạn viết hoặc nói câu trước đã.");
+ ask(`Coach the spoken job interview English of a Vietnamese senior automation tester. Never invent experience. ${context}\nTheir text: """${t}"""\nReply in Vietnamese, short, plain text without markdown: the mistakes, then a shorter, confident, natural spoken version. Say so if it is already good.`,x=>out.textContent=x)}
+const INPUT='<textarea id="in" aria-label="Câu của bạn"></textarea>',MIC='<button class="mic" id="mic">Nói</button>';
+const NOAI='<p class="mute noai">Phần Claude cần mở trang trên claude.ai khi đã đăng nhập.</p>';
+let nextQ=null;
+function panel(){
+ nextQ=null;
+ ctl?.abort();window.speechSynthesis?.cancel();if(listening)mic.stop();
+ const [title,,ph,ex,task]=L[cur-1],P=ph.split("~").map(p=>p.replace(/^\*/,"")),box=$("step");
+ $("tabs").replaceChildren(...STEPS.map((t,i)=>el("button",t,()=>{step=i;panel()},i===step?"on":"")));
+ box.className="";
+ if(step===0){
+  box.innerHTML=`<p>Nghe từng câu, viết lại rồi đối chiếu.</p><p class="mute">Phím tắt: Ctrl để nghe lại, Enter để đối chiếu (đúng hết thì Enter lần nữa để đi tiếp), Shift+Enter để xuống dòng.</p><div class="bar"><button id="back">Câu trước</button><button id="fwd">Câu sau</button></div><p class="mute" id="num"></p><button id="play">Nghe</button> <button id="slow">Nghe chậm</button>${INPUT}<button id="check">Đối chiếu</button><p id="out" aria-live="polite"></p>`;
+  const Q=ex.split(/(?<=[.?!])(?<![ap]\.m\.)\s+(?=[A-Z0-9“\[])/);let q=0;
+  const pick=k=>{q=k;window.speechSynthesis?.cancel();$("num").textContent=`Câu ${q+1}/${Q.length}`;$("back").disabled=!q;$("fwd").disabled=q===Q.length-1;$("in").value="";$("out").textContent="";nextQ=null};
+  pick(0);on("back",()=>pick(q-1));on("fwd",()=>pick(q+1));
+  on("play",()=>say(Q[q]));on("slow",()=>say(Q[q],.6));
+  on("check",()=>{const norm=w=>w.toLowerCase().replace(/[^a-z0-9]/g,""),T=Q[q].split(" "),a=T.map(norm),b=$("in").value.split(/\s+/).map(norm).filter(Boolean);
+   const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+   for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+   const hit=new Set();for(let i=0,j=0;i<a.length&&j<b.length;){if(a[i]===b[j]){hit.add(i);i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+   $("out").replaceChildren(`Đúng ${hit.size}/${a.length} từ. Từ tô màu là từ bị thiếu hoặc sai.\n`,...T.flatMap((w,i)=>[hit.has(i)?w:el("mark",w)," "]));
+    const all=hit.size===a.length,ok=all&&b.length===a.length,last=q===Q.length-1;
+    nextQ=ok?{text:$("in").value,go:()=>{if(last){step=1;panel()}else pick(q+1)}}:null;
+    if(all)$("out").append(el("p",!ok?"Bạn gõ thừa từ.":last?"Đúng hết! Nhấn Enter để sang Shadowing.":"Đúng hết! Nhấn Enter để sang câu tiếp.",null,"mute"));
+    $("in").focus()});
+ }else if(step===1){
+  box.innerHTML=`<div class="bar"><button id="hide">Che chữ</button><button id="rep"></button></div><p class="mute">Chữ đậm: nhấn mạnh. ↗ lên giọng, ↘ xuống giọng, / ngắt nhẹ.</p><h3>Câu hoàn chỉnh theo mẫu</h3><ul id="phrases"></ul><h3>Cả đoạn ví dụ</h3><div class="bubble"><ul id="ex"></ul><button id="exSay">Nghe cả đoạn</button></div>`;
+  const F=FULL[cur-1].split("~"),row=t=>{const li=el("li","");li.append(rich(t),el("button","Nghe",()=>say(t)));return li};
+  $("phrases").replaceChildren(...P.map((p,i)=>row(F[i]||p)));
+  $("ex").replaceChildren(...ex.split(/(?<=[.?!])(?<![ap]\.m\.)\s+(?=[A-Z0-9“\[])/).map(row));on("exSay",()=>say(ex));
+  let k=0;const rep=()=>$("rep").textContent=`Đã nói đuổi: ${k}/5`;rep();on("rep",()=>{k++;rep()});
+  on("hide",()=>$("hide").textContent=box.classList.toggle("blur")?"Hiện chữ":"Che chữ");
+ }else if(step===2){
+  box.innerHTML=`<p>Nói hoặc viết bằng tiếng Anh, không nhìn mẫu.</p><div class="bubble"><p id="vi"></p></div>${INPUT}${MIC}<button id="show">Xem đáp án</button><button class="ai" id="fix">Claude sửa</button><p id="ans"></p><p id="out" aria-live="polite"></p>${NOAI}`;
+  $("vi").textContent=VI[cur-1];on("show",()=>$("ans").textContent="Câu mẫu: "+ex);
+  on("fix",()=>fix(`They are translating: "${VI[cur-1]}". One model answer: "${ex}". Other correct wordings are fine.`));
+ }else if(step===3){
+  box.innerHTML=`<p id="task"></p><p class="mute" id="hint"></p>${INPUT}${MIC}<button class="ai" id="fix">Claude sửa</button><p id="out" aria-live="polite"></p>${NOAI}`;
+  $("task").textContent="Tự trả lời bằng chuyện thật, 3 đến 4 câu. "+task;$("hint").textContent="Mẫu: "+P.join(" / ");
+  on("fix",()=>fix(`Lesson "${title}", target patterns: ${P.join("; ")}.`));
+ }else{
+  box.innerHTML=`<div class="bar" id="lv"></div><p class="mute" id="hint"></p><div class="ai"><button id="start">Bắt đầu phỏng vấn</button><div class="log" id="log" aria-live="polite"></div>${INPUT}${MIC}<button id="send">Gửi</button></div>${NOAI}`;
+  chat=[];
+  $("lv").replaceChildren(...["Mức 1: một câu","Mức 2: hội thoại","Mức 3: bất ngờ"].map((t,i)=>el("button",t,()=>{level=i;panel()},i===level?"on":"")));
+  $("hint").textContent=level===0?"Mẫu: "+P.join(" / "):level===1?"Từ khóa: "+P.map(p=>p.split(" ").slice(0,2).join(" ")).join(", "):"Không có gợi ý.";
+  const log=$("log"),turn=async()=>{const p=el("p","…");log.append(p);$("send").disabled=true;const t=await ask(chat,x=>p.textContent=x);$("send").disabled=false;if(t)chat.push({role:"assistant",content:t});return t};
+  on("start",()=>{log.replaceChildren();chat=[{role:"user",content:`Run a mock English job interview for a remote senior automation tester role. The candidate is Vietnamese. Topic: ${title}. Target patterns: ${P.join("; ")}. ${LEVEL[level]} You are the interviewer: simple English, one question at a time. After each answer, give feedback in Vietnamese (mistake and a shorter, more natural sentence), then continue. At the end write "Kết thúc" and one tip in Vietnamese. Plain text, no markdown. Start now with your first question.`}];turn()});
+  on("send",async()=>{const i=$("in"),t=i.value.trim();if(!t||chat.at(-1)?.role!=="assistant")return;chat.push({role:"user",content:t});const me=el("p",t,null,"me");log.append(me);i.value="";if(!await turn()){chat.pop();i.value=t}});
+ }
+ if($("mic"))on("mic",()=>listening?mic.stop():mic.start().catch(()=>{}));
+ vis();
+}
+function render(){
+ $("meta").textContent=`Câu ${cur} / ${L.length}, ${TAG[L[cur-1][1]]}`;$("title").textContent=L[cur-1][0];
+ $("prev").disabled=cur===1;$("next").disabled=cur===L.length;$("done").disabled=!ready;
+ $("done").textContent=!S[cur]?"Đã học xong":due(cur)?"Đã ôn xong":"Bỏ đánh dấu";
+ const n=Object.keys(S).length;$("count").textContent=`Đã học ${n}/${L.length} bài`;
+ const R=Object.keys(S).map(Number).filter(due),rv=el("div","",null,"row");
+ rv.append(...R.map(i=>el("button",i,()=>go(i,2))));
+ $("review").replaceChildren(el("p",R.length?"Cần ôn hôm nay":"Hôm nay chưa có bài cần ôn.",null,"week"),rv);
+ $("grid").replaceChildren(...WEEKS.flatMap((w,i)=>{const r=el("div","",null,"row");
+  for(let k=i*5+1;k<=i*5+5;k++){const b=el("button",k,()=>go(k),(S[k]?"ok ":"")+(k===cur?"cur":""));b.setAttribute("aria-label",`Bài ${k}: ${L[k-1][0]}${S[k]?", đã học":""}`);r.append(b)}
+  return [el("p",`Phần ${i+1}: ${w}`,null,"week"),r]}));
+}
+on("prev",()=>go(cur-1));on("next",()=>go(cur+1));
+let ctrlAlone=false;
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Control")ctrlAlone=false;else if(!e.repeat)ctrlAlone=true;
+ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.target.id==="in"){const b={0:"check",2:"show",4:"send"}[step];if(b){e.preventDefault();if(e.repeat)return;if(step===0&&nextQ&&e.target.value===nextQ.text)nextQ.go();else $(b).click()}}
+});
+document.addEventListener("keyup",e=>{if(e.key!=="Control")return;if(ctrlAlone&&step===0)$("play").click();ctrlAlone=false});
+document.addEventListener("mousedown",()=>ctrlAlone=false);
+on("done",async()=>{const n=cur;
+ if(!S[n])S[n]={r:0,due:today()+1};else if(due(n)){const r=S[n].r+1;S[n]={r,due:today()+([1,2,4,7,16][r]||0)}}else delete S[n];
+ picked=true;cache();render();
+ if(col)try{await col.doc("d"+n).set(S[n]?{done:true,...S[n]}:{done:false})}catch(e){$("note").textContent="Chưa lưu được lên tài khoản, mới lưu trên máy này."}
+});
+function start(note){if(ready)return;ready=true;$("note").textContent=note;const t=picked?cur:todo();if(t!==cur){cur=t;panel()}render()}
+cur=todo();render();panel();
+const use=async n=>{try{return await window.claude?.use(n)}catch(e){return null}};
+use("sample").then(x=>{sample=x;vis()});
+use("dictation").then(x=>{mic=x;if(x){x.onFinal(({text})=>{const i=$("in");if(i)i.value+=(i.value?" ":"")+text});x.onState(({state})=>{listening=state!=="idle";vis()})}vis()});
+(async()=>{
+ const local="Tiến độ chỉ lưu trên trình duyệt này.",timer=setTimeout(()=>start(local),10000);
+ try{
+  const db=await use("db"),user=await use("user"),id=await user?.id();
+  if(!db||!id){clearTimeout(timer);return start(local)}
+  col=db.collection("data/users/"+id);
+  col.onSnapshot(s=>{clearTimeout(timer);S={};
+   s.docs.forEach(d=>{const v=d.data();if(v.done)S[+d.id.slice(1)]={r:v.r||0,due:v.due??today()}});
+   cache();if(!ready)start("Tiến độ được lưu vào tài khoản của bạn.");else render();
+  },()=>{clearTimeout(timer);col=null;start(local)});
+ }catch(e){clearTimeout(timer);start(local)}
+})();
+</script>
+</body>
+</html>

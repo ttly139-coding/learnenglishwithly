@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QA Speaks: 30 ngày tiếng Anh công sở</title>
+<meta name="claude:search" content="A 30-day workplace English course for QA testers, explained in Vietnamese. Each lesson has dictation, shadowing, translation, sentence writing and role-play with Claude at three levels, plus spaced review and a 30-cell progress grid.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f8;--card:#fff;--ink:#14263a;--mute:#566779;--line:#d3dde5;--pass:#0f7a55;--on:#fff;--acc:#2f55c7;--bubble:#e7edfb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a26;--card:#172535;--ink:#e8eff6;--mute:#9db0c2;--line:#2c3f54;--pass:#4fce9d;--on:#08231a;--acc:#94adff;--bubble:#22355a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a26;--card:#172535;--ink:#e8eff6;--mute:#9db0c2;--line:#2c3f54;--pass:#4fce9d;--on:#08231a;--acc:#94adff;--bubble:#22355a}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+.wrap{max-width:920px;margin:auto;padding:24px 16px;display:grid;gap:24px;grid-template-columns:250px minmax(0,1fr)}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:2}}
+h1{font-size:1.4rem;line-height:1.25;margin:0 0 4px}
+h2{font-size:1.8rem;line-height:1.25;margin:4px 0 16px}
+h3{font-size:1rem;margin:24px 0 8px}
+p{margin:0}.mute{color:var(--mute);font-size:.9rem}
+.week{margin-top:14px;font-size:.85rem;color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;cursor:pointer;padding:8px 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.row button{padding:6px 0}
+.row .ok{background:var(--pass);border-color:var(--pass);color:var(--on)}
+.row .cur{outline:2px solid var(--ink);outline-offset:1px;font-weight:700}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:1.08rem;font-weight:500}
+li button{font-size:.85rem;padding:4px 10px}
+.bubble{background:var(--bubble);border-radius:16px 16px 16px 4px;padding:14px 16px}
+.bubble button{margin-top:10px;font-size:.85rem;padding:4px 10px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+#done{background:var(--pass);border-color:var(--pass);color:var(--on);font-weight:700;margin-left:auto}
+.tabs,#step .bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.on{border-color:var(--acc);background:var(--bubble);font-weight:700}
+textarea{display:block;width:100%;min-height:90px;margin:12px 0 8px;padding:10px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+#out,.log p{white-space:pre-wrap;margin-top:10px}
+.log p{padding:10px 14px;border-radius:12px;background:var(--bubble)}
+.log p.me{background:var(--bg);margin-left:32px}
+.blur li span,.blur .bubble p{filter:blur(6px)}
+mark{background:#ffd9d4;color:#5c120c}
+li span{font-weight:400}li b{font-weight:700;color:var(--acc)}
+select{font:inherit;color:inherit;background:var(--card);max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+<h1>QA Speaks</h1>
+<p class="mute" id="count" aria-live="polite"></p>
+<div id="review"></div><div id="grid"></div>
+<p class="mute" id="note" style="margin-top:12px"></p>
+</aside>
+<main>
+<p class="mute" id="meta"></p><h2 id="title"></h2>
+<p class="mute">Giọng đọc: <select id="voice"></select></p><div class="tabs" id="tabs"></div><div id="step"></div>
+<div class="nav"><button id="prev">Bài trước</button><button id="next">Bài sau</button><button id="done" disabled>Đã học xong</button></div>
+</main>
+</div>
+<script>
+const RAW=`Daily standup|C|Yesterday I wrapped up…~Today I’ll be working on…~I’m blocked on…|Yesterday I wrapped up login regression. Today I’ll be automating checkout. No blockers.|Ghi âm standup hôm nay, dưới 30 giây.
+Báo blocker|C|I’m blocked on… because…~Could you help me unblock this by…?~In the meantime, I’ll…|I’m blocked on payment testing because staging has been down since 9. Minh, could you take a look? In the meantime, I’ll write refund test cases.|Viết 1 tin nhắn đủ 3 ý: vấn đề, cần ai, mình làm gì trong lúc chờ.
+Hỏi làm rõ|C|Just to make sure I understand,…?~When you say X, do you mean…?~Could you give me an example?|Just to make sure I understand: guests can check out without an email, right?|Nhắc lại một yêu cầu gần đây theo ý bạn, rồi hỏi xác nhận.
+Nhờ giúp|C|Do you have 10 minutes to help me with…?~I’ve tried A and B, but…~No rush, sometime today is fine.|I’ve cleared the cache and re-seeded the data, but the report is still empty. Do you have 10 minutes this afternoon?|Viết lời nhờ có nêu rõ bạn đã thử gì.
+Cập nhật cuối ngày|C|Quick update:…~Done:… In progress:… Next:…~I’ll finish the rest by…|Quick update: 42 of 50 cases done, 2 bugs logged (1 high). The other 8 will be done by tomorrow noon.|Gửi một bản cập nhật có con số và mốc thời gian.
+Tiêu đề bug|C|*[Khu vực] + vấn đề + điều kiện|[Checkout] Total doesn’t update when the coupon is removed|Viết lại 3 tiêu đề bug cũ.
+Báo bug cho dev|M|I found an issue with…~It happens when…~I’ve attached a video and logs.|The total stays discounted after removing a coupon. The ticket has a video and logs. Could you take a look today?|Nói về hành vi của sản phẩm, tránh “your code is wrong”.
+“Works on my machine”|C|Let’s compare environments.~I can still reproduce it on…~Want to jump on a quick call?|I can still reproduce it on build 2.4.1, Chrome, staging. Which build are you on?|Liệt kê 4 thông tin môi trường bạn luôn gửi kèm bug.
+Severity và priority|C|I’d rate this as high because…~The impact on users is…~If we defer it, the risk is…|I’d keep this as high: users are charged the wrong amount.|Bảo vệ mức severity của 1 bug trong 3 câu, dựa trên tác động.
+Bug khó tái hiện|M|I can’t reproduce it consistently.~Here’s what I know so far:…~I’ll keep an eye on it.|The app crashed twice during upload, both times on 4G. I can’t reproduce it consistently. Logs attached.|Tách rõ điều đã biết và điều đang đoán.
+Requirement mơ hồ|C|What should happen if…?~The ticket doesn’t mention…~Can we add that to the acceptance criteria?|What should happen if the OTP expires while the user is still typing?|Đặt 3 câu hỏi edge case cho ticket đang làm.
+Estimate|C|I’d estimate about…, assuming…~That covers…, but not…~I’ll have a better number after…|About 3 days, assuming the API is stable. That covers manual testing, not automation.|Estimate 1 task, nêu rõ giả định và phần không bao gồm.
+Nêu rủi ro khi sprint planning|C|One risk I see is…~Have we considered…?~This will need test data from…|One risk: the bank sandbox is often slow. Can we request access early this sprint?|Nêu 1 rủi ro kèm 1 đề xuất.
+Thương lượng deadline|C|I can’t cover everything by Friday, but I can cover…~Which matters more, A or B?~If we skip…, the risk is…|Full regression needs 3 days. By Friday I can cover payment and login. Are we OK skipping reports for now?|Từ chối một deadline mà vẫn đưa ra phương án.
+Review acceptance criteria|C|How will we verify this?~Can we make this measurable?~So the expected behavior is…|“The page loads fast” is hard to test. Can we say under 2 seconds on 4G?|Đổi 2 tiêu chí mơ hồ thành đo được.
+Đề xuất automate|A|This is a good candidate for automation because…~We run it every release.~It would save us about…|Login regression is a good candidate: the UI is stable and it saves 2 hours per release.|Pitch 1 flow trong 30 giây.
+Khi chưa nên automate|A|I wouldn’t automate this yet because…~The UI is still changing.~A manual check is cheaper for now.|The design changes next sprint, so we’d have to rewrite the tests.|Giải thích cho PM mà không dùng thuật ngữ.
+Flaky test|A|This test is flaky: it fails about…~The root cause looks like…~I’ve quarantined it and opened a ticket.|The upload test fails 1 in 5 runs. It looks like a hard-coded wait. Fix coming today.|Ghi chú 1 flaky test: tần suất, nguyên nhân, hành động.
+CI bị đỏ|A|The pipeline is red on…~It looks like an environment issue.~I’m on it, update by…|Heads up: main is red. 3 payment tests fail after the last merge. I’m on it, update by 11.|Viết tin báo CI đỏ trong 3 câu.
+Code review|A|Could we use a data-testid here?~Nit:…~Good catch, fixed.~I did it this way because… What do you think?|Could we replace waitForTimeout with a web-first assertion? It should reduce flakiness.|Viết lại một comment gay gắt thành câu hỏi gợi ý.
+Test status report|C|Status: on track / at risk.~… of… test cases passed.~Open issues:…|Status: at risk. 90% passed, 1 critical payment bug open. Retest planned Thursday.|Viết report 3 dòng, kết luận đặt đầu tiên.
+Go / No-go|C|From QA’s side, I recommend…~The remaining risk is…~We can release if…|I recommend go, with one known issue: large exports are slow. A workaround is documented.|Nói khuyến nghị của bạn trong 20 giây.
+Bug lọt production|C|We missed this scenario.~Here’s what I’m doing now.~To prevent it, I’ll…|We didn’t cover expired cards. I’m verifying the hotfix and adding that case to regression.|Giải trình không đổ lỗi, không xin lỗi lan man.
+Retro|C|What went well was…~One thing we could improve is…~Can we try… next sprint?|Builds often arrive on the last day. Can we try a code freeze two days earlier?|Chuẩn bị 1 điểm tốt, 1 đề xuất cải thiện.
+Demo|C|Let me walk you through…~As you can see,…~Any questions so far?|Let me walk you through our test report. Here’s one failure with its trace.|Quay video demo 1 phút.
+Bất đồng lịch sự|C|I see your point, but…~I’m not sure that covers…~Could we try… and review in a week?|I see the point about speed, but skipping regression worries me. Could we at least run a smoke suite?|Công nhận ý đối phương trước, rồi nêu rủi ro và phương án.
+Mentor junior|C|Nice work on… One suggestion:…~What made you choose…?~Want to pair on this?|Nice coverage of the happy path. One suggestion: add invalid inputs. Want to pair for 20 minutes?|Góp ý cho 1 test case theo mẫu trên.
+Thuyết phục manager|A|The problem is…~I propose…~We’ll measure success by…|Regression takes 2 days per release. I propose automating the top 20 cases and tracking hours saved.|Trình bày trong 1 phút: vấn đề, giải pháp, số đo.
+Async, lệch múi giờ|C|For context,…~Could you… by… (GMT+7)?~If I don’t hear back, I’ll…|Could you create a test merchant account by Tuesday 3 p.m. GMT+7? Otherwise I’ll mock it and flag that in the report.|Viết 1 tin nhắn mà người đọc không cần hỏi lại.
+1-on-1|C|I’d like to talk about…~I’d like to take on more…~What would you need to see from me?|I’d like to take more ownership of our automation framework. What would you need to see from me?|Chuẩn bị 1 mục tiêu và 1 câu hỏi cho manager.`;
+const L=RAW.split("\n").map(s=>s.split("|"));
+const WEEKS=["Hằng ngày","Bug","Requirement và kế hoạch","Automation","Release và rủi ro","Senior và remote"];
+const TAG={C:"Manual và automation",M:"Manual",A:"Automation"};
+const $=id=>document.getElementById(id);
+const VI=`Hôm qua tôi đã xong phần regression đăng nhập. Hôm nay tôi sẽ automate luồng thanh toán. Không có vướng mắc.
+Tôi đang bị chặn test thanh toán vì staging sập từ 9 giờ. Minh xem giúp được không? Trong lúc chờ, tôi sẽ viết test case hoàn tiền.
+Để tôi chắc là mình hiểu đúng: khách vãng lai thanh toán được mà không cần email, đúng không?
+Tôi đã xóa cache và tạo lại dữ liệu nhưng báo cáo vẫn trống. Chiều nay bạn có 10 phút không?
+Cập nhật nhanh: xong 42 trên 50 case, đã log 2 bug (1 bug mức cao). 8 case còn lại sẽ xong trước trưa mai.
+[Checkout] Tổng tiền không cập nhật khi gỡ mã giảm giá
+Tổng tiền vẫn bị giảm sau khi gỡ mã. Ticket có video và log. Hôm nay bạn xem được không?
+Tôi vẫn tái hiện được trên build 2.4.1, Chrome, staging. Bạn đang dùng build nào?
+Tôi giữ mức cao: người dùng bị tính sai tiền.
+App crash hai lần khi upload, cả hai lần đều dùng 4G. Tôi chưa tái hiện ổn định được. Đã đính kèm log.
+Chuyện gì xảy ra nếu OTP hết hạn khi người dùng vẫn đang nhập?
+Khoảng 3 ngày, với giả định API ổn định. Con số đó gồm test manual, không gồm automation.
+Một rủi ro: sandbox ngân hàng hay chậm. Mình xin quyền truy cập sớm trong sprint này được không?
+Regression đầy đủ cần 3 ngày. Đến thứ Sáu tôi test được thanh toán và đăng nhập. Tạm bỏ phần báo cáo được không?
+“Trang tải nhanh” thì khó test. Mình ghi là dưới 2 giây trên 4G được không?
+Regression đăng nhập là ứng viên tốt: UI ổn định và tiết kiệm 2 giờ mỗi lần release.
+Sprint sau thiết kế thay đổi, nên mình sẽ phải viết lại test.
+Test upload fail 1 trên 5 lần chạy. Có vẻ do chờ cứng. Hôm nay sẽ sửa.
+Lưu ý: nhánh main đang đỏ. 3 test thanh toán fail sau lần merge gần nhất. Tôi đang xử lý, 11 giờ sẽ cập nhật.
+Mình thay waitForTimeout bằng web-first assertion được không? Sẽ bớt flaky.
+Trạng thái: có rủi ro. 90% pass, còn 1 bug thanh toán nghiêm trọng. Dự kiến retest thứ Năm.
+Tôi đề xuất release, có một lỗi đã biết: export dữ liệu lớn bị chậm. Đã ghi cách xử lý tạm.
+Mình đã không cover thẻ hết hạn. Tôi đang verify hotfix và thêm case đó vào regression.
+Build thường về vào ngày cuối. Mình thử code freeze sớm hơn hai ngày được không?
+Để tôi dẫn mọi người xem báo cáo test. Đây là một case fail kèm trace.
+Tôi hiểu ý về tốc độ, nhưng bỏ regression làm tôi lo. Ít nhất mình chạy smoke suite được không?
+Phần happy path cover tốt đấy. Góp ý một điểm: thêm input không hợp lệ. Pair 20 phút nhé?
+Regression tốn 2 ngày mỗi lần release. Tôi đề xuất automate 20 case quan trọng nhất và theo dõi số giờ tiết kiệm.
+Bạn tạo giúp tài khoản merchant test trước 3 giờ chiều thứ Ba (GMT+7) được không? Nếu không, tôi sẽ mock và ghi rõ trong báo cáo.
+Tôi muốn nhận thêm trách nhiệm với framework automation. Anh/chị cần thấy gì ở tôi?`.split("\n");
+const STEPS=["1. Nghe chép","2. Shadowing","3. Dịch","4. Đặt câu","5. Thực hành"];
+const LEVEL=["Ask exactly one easy question, then end after the answer.","Hold a 3 to 4 turn conversation and push back gently.","Create an unexpected realistic situation that may mix several QA problems, push back, 4 to 5 turns."];
+let S={},cur=1,step=0,picked=false,col=null,ready=false,sample=null,mic=null,listening=false,level=0,chat=[],ctl=null;
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+try{S=JSON.parse(localStorage.getItem("qa30v2"))||Object.fromEntries(JSON.parse(localStorage.getItem("qa30")||"[]").map(n=>[n,{r:0,due:today()}]))}catch(e){}
+const cache=()=>{try{localStorage.setItem("qa30v2",JSON.stringify(S))}catch(e){}};
+const due=n=>S[n]&&S[n].r<5&&S[n].due<=today();
+const todo=()=>{for(let i=1;i<=30;i++)if(!S[i])return i;return 30};
+function say(t,rate=.95){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/…/g," "));const v=speechSynthesis.getVoices().find(x=>x.name===$("voice").value);if(v)u.voice=v;u.lang=v?v.lang:"en-US";u.rate=rate;speechSynthesis.speak(u)}
+function voices(){const V=speechSynthesis.getVoices().filter(v=>v.name&&/^en/i.test(v.lang)),score=v=>(/natural|neural|premium|enhanced/i.test(v.name)?4:0)+(/google|samantha|daniel/i.test(v.name)?2:0)+(/US/.test(v.lang)?1:0);V.sort((a,b)=>score(b)-score(a));$("voice").replaceChildren(...V.map(v=>new Option(v.name,v.name)));let k;try{k=localStorage.getItem("qa30voice")}catch(e){}if(V.some(v=>v.name===k))$("voice").value=k}
+if(window.speechSynthesis){voices();speechSynthesis.onvoiceschanged=voices;$("voice").onchange=e=>{try{localStorage.setItem("qa30voice",e.target.value)}catch(x){}say("Could you help me with this, please?")}}
+const WEAK=new Set("a an the to of in on at for from by with and or but if is are am was were be been i you he she it we they me my your our their this that can could will would should do does did have has had us him her them as so than i’m i’ll i’d i’ve it’s we’re we’d".split(" "));
+function rich(t){const f=el("span",""),w=t.split(" ");w.forEach((x,i)=>{const k=x.toLowerCase().replace(/[^a-z0-9’]/g,"");f.append(k&&!WEAK.has(k)?el("b",x):x,/,$/.test(x)?" /":"",i<w.length-1?" ":"")});f.append(/\?$/.test(t)?(/(^|[.:] )(what|which|how|why|where|when|who)\b[^.]*\?$/i.test(t)?" ↘":" ↗"):/[.!]$/.test(t)?" ↘":"");return f}
+const FULL=`Yesterday I wrapped up the login regression.~Today I’ll be working on the checkout tests.~I’m blocked on the payment API.
+I’m blocked on refund testing because the sandbox is down.~Could you help me unblock this by noon?~In the meantime, I’ll update the test cases.
+Just to make sure I understand, this only affects new users?~When you say “slow”, do you mean the first load?~
+Do you have 10 minutes to help me with this report?~I’ve tried a new build and a clean cache, but it still fails.~
+Quick update: smoke tests passed on staging.~Done: login. In progress: payment. Next: reports.~I’ll finish the rest by tomorrow noon.
+The app crashes when the password is empty.
+I found an issue with the refund screen.~It happens when you tap the button twice.~
+~I can still reproduce it on the latest build.~
+I’d rate this as high because it blocks checkout.~The impact on users is serious: they can’t pay.~If we defer it, the risk is losing orders.
+~Here’s what I know so far: it only happens on Android.~
+What should happen if the payment times out?~The ticket doesn’t mention offline users.~
+I’d estimate about two days, assuming the build is ready.~That covers web testing, but not mobile.~I’ll have a better number after the refinement meeting.
+One risk I see is unstable test data.~Have we considered older app versions?~This will need test data from the payment team.
+I can’t cover everything by Friday, but I can cover the critical flows.~Which matters more, speed or coverage?~If we skip regression, the risk is a broken checkout.
+~~So the expected behavior is a clear error message.
+This is a good candidate for automation because it’s stable.~~It would save us about three hours per sprint.
+I wouldn’t automate this yet because the design isn’t final.~~
+This test is flaky: it fails about twice in ten runs.~The root cause looks like a timing issue.~
+The pipeline is red on the main branch.~~I’m on it, update by 3 p.m.
+~Nit: this variable name could be clearer.~~I did it this way because it’s easier to debug. What do you think?
+Status: we’re on track for Friday.~45 of 50 test cases passed.~Open issues: two minor UI bugs.
+From QA’s side, I recommend releasing today.~The remaining risk is slow exports.~We can release if the login bug is fixed.
+~~To prevent it, I’ll add this case to our regression suite.
+What went well was early testing.~One thing we could improve is ticket detail.~Can we try pair testing next sprint?
+Let me walk you through the new test flow.~As you can see, all the tests passed.~
+I see your point, but I’m worried about the risk.~I’m not sure that covers the payment flow.~Could we try a smoke suite and review in a week?
+Nice work on this test. One suggestion: add clearer assertions.~What made you choose this locator?~
+The problem is that regression takes too long.~I propose running it in parallel.~We’ll measure success by the total run time.
+For context, we’re testing the new refund flow.~Could you review this by 5 p.m. GMT+7?~If I don’t hear back, I’ll follow up tomorrow.
+I’d like to talk about my career growth.~I’d like to take on more design work.~`.split("\n");
+function el(tag,text,fn,cls){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;if(cls)e.className=cls;return e}
+const on=(id,fn)=>$(id).onclick=fn;
+function go(n,st=0){cur=n;step=st;picked=true;render();panel()}
+function vis(){document.querySelectorAll("#step .ai").forEach(e=>e.hidden=!sample);document.querySelectorAll("#step .noai").forEach(e=>e.hidden=!!sample);document.querySelectorAll("#step .mic").forEach(e=>{e.hidden=!mic;e.textContent=listening?"Dừng nói":"Nói"})}
+async function ask(input,show){
+ ctl?.abort();ctl=new AbortController();const c=ctl;
+ try{const r=await sample(input,{signal:c.signal,cache:false,onText:({text})=>show(text)});show(r.text);return r.text}
+ catch(e){if(!c.signal.aborted)show(e.code==="not_granted"?"Bạn chưa cho phép trang dùng Claude.":"Chưa gọi được Claude, thử lại sau.");return null}
+}
+function fix(context){const t=$("in").value.trim(),out=$("out");if(!t)return void(out.textContent="Bạn viết hoặc nói câu trước đã.");
+ ask(`Correct the workplace English of a Vietnamese QA tester. ${context}\nTheir text: """${t}"""\nReply in Vietnamese, short, plain text without markdown: the mistakes, then a natural corrected English version. Say so if it is already good.`,x=>out.textContent=x)}
+const INPUT='<textarea id="in" aria-label="Câu của bạn"></textarea>',MIC='<button class="mic" id="mic">Nói</button>';
+const NOAI='<p class="mute noai">Phần Claude cần mở trang trên claude.ai khi đã đăng nhập.</p>';
+function panel(){
+ ctl?.abort();window.speechSynthesis?.cancel();if(listening)mic.stop();
+ const [title,,ph,ex,task]=L[cur-1],P=ph.split("~").map(p=>p.replace(/^\*/,"")),box=$("step");
+ $("tabs").replaceChildren(...STEPS.map((t,i)=>el("button",t,()=>{step=i;panel()},i===step?"on":"")));
+ box.className="";
+ if(step===0){
+  box.innerHTML=`<p>Nghe từng câu, viết lại rồi đối chiếu.</p><p class="mute">Phím tắt: Ctrl để nghe lại, Enter để đối chiếu, Shift+Enter để xuống dòng.</p><div class="bar"><button id="back">Câu trước</button><button id="fwd">Câu sau</button></div><p class="mute" id="num"></p><button id="play">Nghe</button> <button id="slow">Nghe chậm</button>${INPUT}<button id="check">Đối chiếu</button><p id="out" aria-live="polite"></p>`;
+  const Q=ex.split(/(?<=[.?!])(?<![ap]\.m\.)\s+(?=[A-Z0-9“\[])/);let q=0;
+  const pick=k=>{q=k;window.speechSynthesis?.cancel();$("num").textContent=`Câu ${q+1}/${Q.length}`;$("back").disabled=!q;$("fwd").disabled=q===Q.length-1;$("in").value="";$("out").textContent=""};
+  pick(0);on("back",()=>pick(q-1));on("fwd",()=>pick(q+1));
+  on("play",()=>say(Q[q]));on("slow",()=>say(Q[q],.6));
+  on("check",()=>{const norm=w=>w.toLowerCase().replace(/[^a-z0-9]/g,""),T=Q[q].split(" "),a=T.map(norm),b=$("in").value.split(/\s+/).map(norm).filter(Boolean);
+   const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+   for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+   const hit=new Set();for(let i=0,j=0;i<a.length&&j<b.length;){if(a[i]===b[j]){hit.add(i);i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+   $("out").replaceChildren(`Đúng ${hit.size}/${a.length} từ. Từ tô màu là từ bị thiếu hoặc sai.\n`,...T.flatMap((w,i)=>[hit.has(i)?w:el("mark",w)," "]))});
+ }else if(step===1){
+  box.innerHTML=`<div class="bar"><button id="hide">Che chữ</button><button id="rep"></button></div><p class="mute">Chữ đậm: nhấn mạnh. ↗ lên giọng, ↘ xuống giọng, / ngắt nhẹ.</p><h3>Câu hoàn chỉnh theo mẫu</h3><ul id="phrases"></ul><h3>Cả đoạn ví dụ</h3><div class="bubble"><ul id="ex"></ul><button id="exSay">Nghe cả đoạn</button></div>`;
+  const F=FULL[cur-1].split("~"),row=t=>{const li=el("li","");li.append(rich(t),el("button","Nghe",()=>say(t)));return li};
+  $("phrases").replaceChildren(...P.map((p,i)=>row(F[i]||p)));
+  $("ex").replaceChildren(...ex.split(/(?<=[.?!])(?<![ap]\.m\.)\s+(?=[A-Z0-9“\[])/).map(row));on("exSay",()=>say(ex));
+  let k=0;const rep=()=>$("rep").textContent=`Đã nói đuổi: ${k}/5`;rep();on("rep",()=>{k++;rep()});
+  on("hide",()=>$("hide").textContent=box.classList.toggle("blur")?"Hiện chữ":"Che chữ");
+ }else if(step===2){
+  box.innerHTML=`<p>Nói hoặc viết bằng tiếng Anh, không nhìn mẫu.</p><div class="bubble"><p id="vi"></p></div>${INPUT}${MIC}<button id="show">Xem đáp án</button><button class="ai" id="fix">Claude sửa</button><p id="ans"></p><p id="out" aria-live="polite"></p>${NOAI}`;
+  $("vi").textContent=VI[cur-1];on("show",()=>$("ans").textContent="Câu mẫu: "+ex);
+  on("fix",()=>fix(`They are translating: "${VI[cur-1]}". One model answer: "${ex}". Other correct wordings are fine.`));
+ }else if(step===3){
+  box.innerHTML=`<p id="task"></p><p class="mute" id="hint"></p>${INPUT}${MIC}<button class="ai" id="fix">Claude sửa</button><p id="out" aria-live="polite"></p>${NOAI}`;
+  $("task").textContent="Viết 2 câu về việc thật của bạn. Bài tập: "+task;$("hint").textContent="Mẫu: "+P.join(" / ");
+  on("fix",()=>fix(`Lesson "${title}", target patterns: ${P.join("; ")}.`));
+ }else{
+  box.innerHTML=`<div class="bar" id="lv"></div><p class="mute" id="hint"></p><div class="ai"><button id="start">Bắt đầu tình huống</button><div class="log" id="log" aria-live="polite"></div>${INPUT}${MIC}<button id="send">Gửi</button></div>${NOAI}`;
+  chat=[];
+  $("lv").replaceChildren(...["Mức 1: một câu","Mức 2: hội thoại","Mức 3: bất ngờ"].map((t,i)=>el("button",t,()=>{level=i;panel()},i===level?"on":"")));
+  $("hint").textContent=level===0?"Mẫu: "+P.join(" / "):level===1?"Từ khóa: "+P.map(p=>p.split(" ").slice(0,2).join(" ")).join(", "):"Không có gợi ý.";
+  const log=$("log"),turn=async()=>{const p=el("p","…");log.append(p);$("send").disabled=true;const t=await ask(chat,x=>p.textContent=x);$("send").disabled=false;if(t)chat.push({role:"assistant",content:t});return t};
+  on("start",()=>{log.replaceChildren();chat=[{role:"user",content:`Run a workplace English role-play for a Vietnamese QA tester (manual and automation). Lesson: ${title}. Target patterns: ${P.join("; ")}. ${LEVEL[level]} You play a developer or PM, in simple English, one short turn at a time. After each learner reply, give feedback in Vietnamese (mistake and a more natural sentence), then continue in character. At the end write "Kết thúc" and one tip in Vietnamese. Plain text, no markdown. Start now: one line in Vietnamese describing the situation, then your first line.`}];turn()});
+  on("send",async()=>{const i=$("in"),t=i.value.trim();if(!t||chat.at(-1)?.role!=="assistant")return;chat.push({role:"user",content:t});const me=el("p",t,null,"me");log.append(me);i.value="";if(!await turn()){chat.pop();i.value=t}});
+ }
+ if($("mic"))on("mic",()=>listening?mic.stop():mic.start().catch(()=>{}));
+ vis();
+}
+function render(){
+ $("meta").textContent=`Ngày ${cur} / 30, ${TAG[L[cur-1][1]]}`;$("title").textContent=L[cur-1][0];
+ $("prev").disabled=cur===1;$("next").disabled=cur===30;$("done").disabled=!ready;
+ $("done").textContent=!S[cur]?"Đã học xong":due(cur)?"Đã ôn xong":"Bỏ đánh dấu";
+ const n=Object.keys(S).length;$("count").textContent=`Đã học ${n}/30 bài`;
+ const R=Object.keys(S).map(Number).filter(due),rv=el("div","",null,"row");
+ rv.append(...R.map(i=>el("button",i,()=>go(i,2))));
+ $("review").replaceChildren(el("p",R.length?"Cần ôn hôm nay":"Hôm nay chưa có bài cần ôn.",null,"week"),rv);
+ $("grid").replaceChildren(...WEEKS.flatMap((w,i)=>{const r=el("div","",null,"row");
+  for(let k=i*5+1;k<=i*5+5;k++){const b=el("button",k,()=>go(k),(S[k]?"ok ":"")+(k===cur?"cur":""));b.setAttribute("aria-label",`Ngày ${k}: ${L[k-1][0]}${S[k]?", đã học":""}`);r.append(b)}
+  return [el("p",`Tuần ${i+1}: ${w}`,null,"week"),r]}));
+}
+on("prev",()=>go(cur-1));on("next",()=>go(cur+1));
+let ctrlAlone=false;
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Control")ctrlAlone=false;else if(!e.repeat)ctrlAlone=true;
+ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.target.id==="in"){const b={0:"check",2:"show",4:"send"}[step];if(b){e.preventDefault();$(b).click()}}
+});
+document.addEventListener("keyup",e=>{if(e.key!=="Control")return;if(ctrlAlone&&step===0)$("play").click();ctrlAlone=false});
+document.addEventListener("mousedown",()=>ctrlAlone=false);
+on("done",async()=>{const n=cur;
+ if(!S[n])S[n]={r:0,due:today()+1};else if(due(n)){const r=S[n].r+1;S[n]={r,due:today()+([1,2,4,7,16][r]||0)}}else delete S[n];
+ picked=true;cache();render();
+ if(col)try{await col.doc("d"+n).set(S[n]?{done:true,...S[n]}:{done:false})}catch(e){$("note").textContent="Chưa lưu được lên tài khoản, mới lưu trên máy này."}
+});
+function start(note){if(ready)return;ready=true;$("note").textContent=note;const t=picked?cur:todo();if(t!==cur){cur=t;panel()}render()}
+cur=todo();render();panel();
+const use=async n=>{try{return await window.claude?.use(n)}catch(e){return null}};
+use("sample").then(x=>{sample=x;vis()});
+use("dictation").then(x=>{mic=x;if(x){x.onFinal(({text})=>{const i=$("in");if(i)i.value+=(i.value?" ":"")+text});x.onState(({state})=>{listening=state!=="idle";vis()})}vis()});
+(async()=>{
+ const local="Tiến độ chỉ lưu trên trình duyệt này.",timer=setTimeout(()=>start(local),10000);
+ try{
+  const db=await use("db"),user=await use("user"),id=await user?.id();
+  if(!db||!id){clearTimeout(timer);return start(local)}
+  col=db.collection("data/users/"+id);
+  col.onSnapshot(s=>{clearTimeout(timer);S={};
+   s.docs.forEach(d=>{const v=d.data();if(v.done)S[+d.id.slice(1)]={r:v.r||0,due:v.due??today()}});
+   cache();if(!ready)start("Tiến độ được lưu vào tài khoản của bạn.");else render();
+  },()=>{clearTimeout(timer);col=null;start(local)});
+ }catch(e){clearTimeout(timer);start(local)}
+})();
+</script>
+</body>
+</html>

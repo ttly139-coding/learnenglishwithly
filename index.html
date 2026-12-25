@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA English Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; }
+    nav {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+    }
+    button {
+      border: 0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    button.active {
+      background: #2563eb;
+      color: #fff;
+    }
+    iframe {
+      width: 100%;
+      height: calc(100vh - 58px);
+      border: 0;
+      background: #fff;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <button id="btn-collocation" class="active" onclick="openPage('collocation.html', this)">Collocation</button>
+    <button id="btn-interview" onclick="openPage('interview.html', this)">Interview</button>
+    <button id="btn-dailywork" onclick="openPage('dailywork.html', this)">Dailywork</button>
+  </nav>
+
+  <iframe id="frame" src="collocation.html"></iframe>
+
+  <script>
+    function openPage(url, btn) {
+      document.getElementById('frame').src = url;
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
