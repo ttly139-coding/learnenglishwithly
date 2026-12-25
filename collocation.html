@@ -743,7 +743,58 @@
     let quizScore = { correct: 0, total: 0 };
 
     let practiceItem = null;
+    function normalizeExternalLesson(raw, index) {
+      const term = (raw.term || raw.collocation || '').trim();
+      const meaning = (raw.meaning || '').trim();
+      const example = (raw.example || '').trim();
+      if (!term || !meaning || !example) return null;
 
+      return {
+        id: raw.id || `ext_${index}_${term.toLowerCase().replace(/\W+/g, '_')}`,
+        term,
+        ipa: (raw.ipa || '').trim(),
+        tag: (raw.tag || raw.category || 'API testing').trim(),
+        meaning,
+        example,
+        mistake: (raw.mistake || raw.commonMistake || '').trim(),
+        question: (raw.question || `How do you apply "${term}" in your QA work?`).trim()
+      };
+    }
+
+    async function syncLessonsJson() {
+      try {
+        const res = await fetch(`./lessons.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const external = await res.json();
+        if (!Array.isArray(external)) return;
+
+        const existingTerms = new Set(state.items.map(x => x.term.toLowerCase()));
+        let added = 0;
+
+        for (let i = external.length - 1; i >= 0; i--) {
+          const normalized = normalizeExternalLesson(external[i], i);
+          if (!normalized) continue;
+          const key = normalized.term.toLowerCase();
+          if (!existingTerms.has(key)) {
+            state.items.unshift(normalized);
+            existingTerms.add(key);
+            added++;
+          }
+        }
+
+        if (added > 0) {
+          saveState();
+          filteredItems = getFilteredList(document.getElementById('srs-due-only').checked);
+          currentCardIndex = 0;
+          renderFlashcard();
+          renderLibrary();
+          loadNextQuiz();
+          showToast(`Đã đồng bộ ${added} collocations mới từ lessons.json!`, '🔄');
+        }
+      } catch (err) {
+        console.warn('Không đồng bộ được lessons.json:', err);
+      }
+    }
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -1338,15 +1389,16 @@
     // =========================================================================
     // INIT
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      updateStats();
-      filteredItems = getFilteredList(false);
-      renderFlashcard();
-      loadNextQuiz();
-      nextPracticeItem();
-      renderLibrary();
-    });
+    window.addEventListener('DOMContentLoaded', async () => {
+   loadState();
+   updateStats();
+   filteredItems = getFilteredList(false);
+   renderFlashcard();
+   loadNextQuiz();
+   nextPracticeItem();
+   renderLibrary();
+   await syncLessonsJson();
+ });
   </script>
 </body>
 </html>
