@@ -1,0 +1,11 @@
+[
+  {
+    "id": "seed-1",
+    "category": "Shift-left testing",
+    "collocation": "Shift testing left",
+    "ipa": "/ʃɪft ˈtestɪŋ left/",
+    "meaning": "Đưa việc kiểm thử lên sớm hơn trong quy trình phát triển.",
+    "example": "In my previous project, we decided to shift testing left by involving QAs during the grooming and design phases.",
+    "commonMistake": "We do shift left test early -> We shift testing left to catch bugs early."
+  }
+]
