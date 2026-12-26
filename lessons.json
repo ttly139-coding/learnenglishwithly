@@ -1,5 +1,50 @@
 [
   {
+    "id": "auto-1798267930257-1",
+    "category": "API Testing",
+    "collocation": "payload schema validation",
+    "ipa": "/ˈpeɪloʊd ˈskiːmə ˌvælɪˈdeɪʃən/",
+    "meaning": "Xác thực cấu trúc dữ liệu gửi và nhận trong API",
+    "example": "During API testing, I integrate payload schema validation using JSON Schema to automatically check if the response structure matches our backend contracts. This helps us catch breaking changes early before they affect client applications.",
+    "commonMistake": "Dùng 'check payload structure' -> Thay bằng 'payload schema validation' để mang tính chuyên môn cao hơn."
+  },
+  {
+    "id": "auto-1798267930257-2",
+    "category": "CI/CD & Pipeline Stability",
+    "collocation": "pipeline bottleneck identification",
+    "ipa": "/ˈpaɪplaɪn ˈbɑːtlnɛk aɪˌdɛntɪfɪˈkeɪʃən/",
+    "meaning": "Xác định điểm nghẽn trong chu CI/CD",
+    "example": "I focus heavily on pipeline bottleneck identification by analyzing test execution times in Jenkins. Once we found that UI regression suites took over two hours, we optimized it by introducing parallel execution.",
+    "commonMistake": "Dùng 'find slow steps in pipeline' -> Thay bằng 'pipeline bottleneck identification'."
+  },
+  {
+    "id": "auto-1798267930257-3",
+    "category": "Test Architecture & Maintainability",
+    "collocation": "modular test framework design",
+    "ipa": "/ˈmɑːdjʊlər tɛst ˈfreɪmwɜːrk dɪˈzaɪn/",
+    "meaning": "Thiết kế bộ khung kiểm thử theo mô-đun",
+    "example": "When building our automation framework from scratch, I applied modular test framework design to separate test data, page actions, and test scripts. This significantly reduces maintenance effort when the UI changes.",
+    "commonMistake": "Dùng 'write modular test code' -> Thay bằng 'modular test framework design'."
+  },
+  {
+    "id": "auto-1798267930257-4",
+    "category": "Root-Cause Analysis",
+    "collocation": "intermittent failure isolation",
+    "ipa": "/ˌɪntərˈmɪtənt ˈfeɪljər ˌaɪsəˈleɪʃən/",
+    "meaning": "Cô lập lỗi chập chờn không ổn định",
+    "example": "For intermittent failure isolation, I usually run the failed test in isolation multiple times with debug logs enabled. This helps determine whether the issue stems from network latency or test script synchronization.",
+    "commonMistake": "Dùng 'find why test fails sometimes' -> Thay bằng 'intermittent failure isolation'."
+  },
+  {
+    "id": "auto-1798267930257-5",
+    "category": "Test Data & Mocking",
+    "collocation": "third-party service virtualization",
+    "ipa": "/ˌθɜːrdˈpɜːrti ˈsɜːrvɪs ˌvɜːrtʃuəlɪˈzeɪʃən/",
+    "meaning": "Giả lập dịch vụ bên thứ ba",
+    "example": "To avoid dependency on unstable external payment gateways during testing, we implemented third-party service virtualization using WireMock. It allows us to simulate various error responses reliably.",
+    "commonMistake": "Dùng 'fake external API' -> Thay bằng 'third-party service virtualization'."
+  },
+  {
     "id": "auto-1798189732907-1",
     "category": "API Testing",
     "collocation": "contract testing",
