@@ -1,5 +1,50 @@
 [
   {
+    "id": "auto-1798353856007-1",
+    "category": "API Testing",
+    "collocation": "payload schema validation",
+    "ipa": "/ˈpeɪloʊd ˈskiːmə ˌvælɪˈdeɪʃən/",
+    "meaning": "Xác thực cấu trúc dữ liệu gửi lên/trả về của API",
+    "example": "During API testing, I implement automated payload schema validation using JSON Schema to ensure the response structure strictly matches our backend contracts before asserting business logic.",
+    "commonMistake": "Nói 'check response format' -> Dùng 'perform payload schema validation' để chuyên nghiệp hơn."
+  },
+  {
+    "id": "auto-1798353856007-2",
+    "category": "CI/CD & Pipeline Stability",
+    "collocation": "pipeline bottleneck identification",
+    "ipa": "/ˈpaɪplaɪn ˈbɑːtlnɛk aɪˌdɛntɪfɪˈkeɪʃən/",
+    "meaning": "Xác định điểm nghẽn trong chuỗi CI/CD",
+    "example": "I focus on pipeline bottleneck identification by analyzing execution logs, which helps us parallelize heavy UI test suites and reduce overall build times.",
+    "commonMistake": "Nói 'find slow build steps' -> Dùng 'conduct pipeline bottleneck identification'."
+  },
+  {
+    "id": "auto-1798353856007-3",
+    "category": "Test Architecture & Maintainability",
+    "collocation": "modular test framework design",
+    "ipa": "/ˈmɑːdjʊlər tɛst ˈfreɪmwɜːrk dɪˈzaɪn/",
+    "meaning": "Thiết kế bộ khung kiểm thử theo mô-đun",
+    "example": "My previous project relied on a modular test framework design, allowing us to easily swap out drivers and maintain test scripts with minimal code duplication.",
+    "commonMistake": "Nói 'write clean framework code' -> Dùng 'apply modular test framework design'."
+  },
+  {
+    "id": "auto-1798353856007-4",
+    "category": "Root-Cause Analysis",
+    "collocation": "intermittent failure isolation",
+    "ipa": "/ˌɪntərˈmɪtənt ˈfeɪljər ˌaɪsəˈleɪʃən/",
+    "meaning": "Cô lập lỗi xảy ra chập chờn, không ổn định",
+    "example": "When dealing with flaky tests, I perform intermittent failure isolation by running targeted test loops and reviewing server-side logs to separate environment issues from code bugs.",
+    "commonMistake": "Nói 'find random bugs' -> Dùng 'execute intermittent failure isolation'."
+  },
+  {
+    "id": "auto-1798353856007-5",
+    "category": "Test Data & Mocking",
+    "collocation": "third-party service virtualization",
+    "ipa": "/ˌθɜːrdˈpɑːrti ˈsɜːrvɪs ˌvɜːrtʃuələlaɪˈzeɪʃən/",
+    "meaning": "Giả lập dịch vụ bên thứ ba",
+    "example": "To prevent dependency downtime during test execution, I set up third-party service virtualization using WireMock to simulate external payment gateway responses.",
+    "commonMistake": "Nói 'fake outer API' -> Dùng 'implement third-party service virtualization'."
+  },
+  {
     "id": "auto-1798267930257-1",
     "category": "API Testing",
     "collocation": "payload schema validation",
