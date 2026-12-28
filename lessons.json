@@ -1,5 +1,50 @@
 [
   {
+    "id": "auto-1798443301869-1",
+    "category": "API Testing",
+    "collocation": "backward compatibility verification",
+    "ipa": "/ˈbækwərd kəmˌpætəˈbɪləti ˌverɪfɪˈkeɪʃn/",
+    "meaning": "Kiểm tra tính tương thích ngược",
+    "example": "In our API testing phase, we perform strict backward compatibility verification to ensure new microservice updates do not break existing mobile app clients. This prevents unexpected integration failures in production.",
+    "commonMistake": "Nói 'check old version backward' -> Dùng 'perform backward compatibility verification'"
+  },
+  {
+    "id": "auto-1798443301869-2",
+    "category": "Shift-left Testing",
+    "collocation": "acceptance criteria grooming",
+    "ipa": "/əkˈseptəns ˈkraɪtəriə ˈɡruːmɪŋ/",
+    "meaning": "Hoàn thiện và rà soát tiêu chí nghiệm thu",
+    "example": "As part of our shift-left testing strategy, I actively participate in acceptance criteria grooming sessions with product owners. By clarifying edge cases early, we prevent ambiguity before coding even starts.",
+    "commonMistake": "Nói 'reading requirements' -> Dùng 'participate in acceptance criteria grooming'"
+  },
+  {
+    "id": "auto-1798443301869-3",
+    "category": "CI/CD & Pipeline Stability",
+    "collocation": "parallel execution scaling",
+    "ipa": "/ˈpærəlel ˌeksɪˈkjuːʃn ˈskeɪlɪŋ/",
+    "meaning": "Mở rộng quy mô thực thi song song",
+    "example": "To optimize our CI/CD workflow, I implemented parallel execution scaling across multiple cloud nodes, reducing our regression test suite runtime from two hours to just fifteen minutes.",
+    "commonMistake": "Nói 'making test run parallel faster' -> Dùng 'implement parallel execution scaling'"
+  },
+  {
+    "id": "auto-1798443301869-4",
+    "category": "Test Data & Mocking",
+    "collocation": "dynamic test state seeding",
+    "ipa": "/daɪˈnæmɪk test steɪt ˈsiːdɪŋ/",
+    "meaning": "Khởi tạo trạng thái kiểm thử động",
+    "example": "Instead of relying on static databases, I use dynamic test state seeding via API hooks before each UI test scenario runs. This guarantees a clean and isolated environment for every test case.",
+    "commonMistake": "Nói 'create test data manually' -> Dùng 'perform dynamic test state seeding'"
+  },
+  {
+    "id": "auto-1798443301869-5",
+    "category": "Behavioral & Stakeholder Communication",
+    "collocation": "risk-based test coverage reporting",
+    "ipa": "/rɪsk beɪst test ˈkʌvərɪdʒ rɪˈpɔːtɪŋ/",
+    "meaning": "Báo cáo độ bao phủ kiểm thử dựa trên rủi ro",
+    "example": "When communicating release readiness to stakeholders, I utilize risk-based test coverage reporting to highlight critical business flows instead of just showing raw pass/fail numbers.",
+    "commonMistake": "Nói 'show test report to boss' -> Dùng 'utilize risk-based test coverage reporting'"
+  },
+  {
     "id": "auto-1798353856007-1",
     "category": "API Testing",
     "collocation": "payload schema validation",
