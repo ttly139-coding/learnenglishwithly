@@ -1,5 +1,50 @@
 [
   {
+    "id": "qa-colloc-001",
+    "category": "API testing",
+    "collocation": "comprehensive response assertion",
+    "ipa": "/ˌkɒmprɪˈhensɪv rɪˈspɒns əˈsɜːʃn/",
+    "meaning": "Khẳng định toàn diện phản hồi API",
+    "example": "During API automation, I implement comprehensive response assertion to validate status codes, response times, and schema structures simultaneously. This ensures our RESTful endpoints meet all business requirements before reaching production.",
+    "commonMistake": "Dùng 'check API response' -> Thay bằng 'implement comprehensive response assertion'"
+  },
+  {
+    "id": "qa-colloc-002",
+    "category": "Shift-left testing",
+    "collocation": "early defect interception",
+    "ipa": "/ˈɜːli ˈdiːfekt ˌɪntəˈsepʃn/",
+    "meaning": "Ngăn chặn lỗi từ sớm",
+    "example": "By adopting shift-left testing practices, we focus on early defect interception during the design phase. This proactive approach significantly reduces the cost of quality assurance and speeds up our release cycle.",
+    "commonMistake": "Dùng 'find bug early' -> Thay bằng 'focus on early defect interception'"
+  },
+  {
+    "id": "qa-colloc-003",
+    "category": "CI/CD & pipeline stability",
+    "collocation": "automated build gatekeeper",
+    "ipa": "/ˈɔːtəmeɪtɪd bɪld ˈɡeɪtˌkiːpə/",
+    "meaning": "Cổng kiểm soát bản dựng tự động",
+    "example": "Our regression test suite acts as an automated build gatekeeper in Jenkins, blocking merges if critical smoke tests fail. This guarantees that unstable code never makes its way to the staging environment.",
+    "commonMistake": "Dùng 'automatic build checker' -> Thay bằng 'automated build gatekeeper'"
+  },
+  {
+    "id": "qa-colloc-004",
+    "category": "Test architecture & maintainability",
+    "collocation": "hierarchical test abstraction",
+    "ipa": "/ˌhaɪəˈrɑːkɪkl test ˌæbstrækˈʃn/",
+    "meaning": "Trừu tượng hóa kiểm thử theo phân cấp",
+    "example": "To improve maintainability, I applied hierarchical test abstraction to separate business logic from low-level WebDriver commands. As a result, UI redesigns only require updates in a single base component.",
+    "commonMistake": "Dùng 'layer test code' -> Thay bằng 'apply hierarchical test abstraction'"
+  },
+  {
+    "id": "qa-colloc-005",
+    "category": "Root-cause analysis",
+    "collocation": "systematic trace investigation",
+    "ipa": "/ˌsɪstəˈmætɪk treɪs ɪnˌvestɪˈɡeɪʃn/",
+    "meaning": "Điều tra dấu vết có hệ thống",
+    "example": "When dealing with random test failures, I perform systematic trace investigation by analyzing server logs and browser console outputs. This helps me distinguish between actual application bugs and environmental glitches.",
+    "commonMistake": "Dùng 'look at log' -> Thay bằng 'perform systematic trace investigation'"
+  },
+  {
     "id": "auto-1798443301869-1",
     "category": "API Testing",
     "collocation": "backward compatibility verification",
