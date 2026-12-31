@@ -1,5 +1,50 @@
 [
   {
+    "id": "auto-1798702375912-1",
+    "category": "API testing",
+    "collocation": "json payload serialization",
+    "ipa": "/ˈdʒeɪsɒn ˈpeɪloʊd ˌsɪəriəlaɪˈzeɪʃən/",
+    "meaning": "Chuyển đổi đối tượng dữ liệu thành định dạng JSON để gửi yêu cầu API",
+    "example": "During our API test automation, we ensure proper json payload serialization before dispatching requests to the backend. This prevents data type mismatch errors and guarantees reliable endpoint responses.",
+    "commonMistake": "Dùng sai từ 'json serialization converting' -> Dùng đúng 'json payload serialization'"
+  },
+  {
+    "id": "auto-1798702375912-2",
+    "category": "CI/CD & pipeline stability",
+    "collocation": "orchestrated pipeline trigger",
+    "ipa": "/ˈɔːrkɪstreɪtɪd ˈpaɪplaɪn ˈtrɪɡər/",
+    "meaning": "Kích hoạt chuỗi pipeline được điều phối tự động",
+    "example": "We setup an orchestrated pipeline trigger right after code merging happens on the main branch. This initiates our regression suite automatically without manual intervention.",
+    "commonMistake": "Dùng sai từ 'pipeline starting' -> Dùng đúng 'orchestrated pipeline trigger'"
+  },
+  {
+    "id": "auto-1798702375912-3",
+    "category": "Test architecture & maintainability",
+    "collocation": "fluent assertion chaining",
+    "ipa": "/ˈfluːənt əˈsɜːrʃən ˈtʃeɪnɪŋ/",
+    "meaning": "Chuỗi các phương thức kiểm tra dễ đọc liền mạch",
+    "example": "Our framework utilizes fluent assertion chaining to make test validation scripts much more readable. It allows testers to verify multiple response properties in a single fluent statement.",
+    "commonMistake": "Dùng sai từ 'multiple assert statements' -> Dùng đúng 'fluent assertion chaining'"
+  },
+  {
+    "id": "auto-1798702375912-4",
+    "category": "Root-cause analysis",
+    "collocation": "asynchronous stack trace",
+    "ipa": "/eɪˈsɪŋkrənəs stæk treɪs/",
+    "meaning": "Dấu vết ngăn xếp bất đồng bộ giúp truy tìm lỗi",
+    "example": "When debugging unstable UI tests, I analyze the asynchronous stack trace to pinpoint exact timeout exceptions. This helps identify whether the issue is a network lag or element locator failure.",
+    "commonMistake": "Dùng sai từ 'async error log' -> Dùng đúng 'asynchronous stack trace'"
+  },
+  {
+    "id": "auto-1798702375912-5",
+    "category": "Behavioral/stakeholder communication",
+    "collocation": "cross-functional defect triage",
+    "ipa": "/krɔːs ˈfʌŋkʃənl ˈdiːfekt ˈtraɪɑːʒ/",
+    "meaning": "Phân loại và xử lý lỗi liên phòng ban",
+    "example": "I actively participate in cross-functional defect triage meetings every morning to prioritize automation failures. By aligning with developers and product owners, we address blocking issues faster.",
+    "commonMistake": "Dùng sai từ 'bug meeting' -> Dùng đúng 'cross-functional defect triage'"
+  },
+  {
     "id": "qa-colloc-001",
     "category": "API testing",
     "collocation": "comprehensive response assertion",
