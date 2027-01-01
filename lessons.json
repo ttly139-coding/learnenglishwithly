@@ -1,5 +1,50 @@
 [
   {
+    "id": "auto-1798789561914-1",
+    "category": "API testing",
+    "collocation": "comprehensive payload validation",
+    "ipa": "/ˌkɒmprɪˈhensɪv ˈpeɪləʊd ˌvælɪˈdeɪʃn/",
+    "meaning": "Xác thực toàn diện dữ liệu yêu cầu/phản hồi API",
+    "example": "During API testing, I implement comprehensive payload validation to ensure both status codes and schema structures meet the contractual requirements before integration.",
+    "commonMistake": "Dùng 'check full data' -> Dùng 'comprehensive payload validation' để thể hiện tính chuyên nghiệp."
+  },
+  {
+    "id": "auto-1798789561914-2",
+    "category": "CI/CD & pipeline stability",
+    "collocation": "automated build gatekeeper",
+    "ipa": "/ˈɔːtəmeɪtɪd bɪld ˈɡeɪtˌkiːpə(r)/",
+    "meaning": "Cổng kiểm soát bản dựng tự động trong CI/CD",
+    "example": "Our regression suite acts as an automated build gatekeeper, preventing unstable code from merging into the main branch.",
+    "commonMistake": "Dùng 'auto check build' -> Dùng 'automated build gatekeeper' để nhấn mạnh vai trò bảo vệ chất lượng."
+  },
+  {
+    "id": "auto-1798789561914-3",
+    "category": "test architecture & maintainability",
+    "collocation": "hierarchical test abstraction",
+    "ipa": "/ˌhaɪəˈrɑːkɪkl test ˌæbstrækˈleɪʃn/",
+    "meaning": "Trừu tượng hóa kiểm thử theo phân cấp (tổ chức khung automation)",
+    "example": "I designed a hierarchical test abstraction layer to separate business logic from low-level WebDriver commands, improving script maintainability.",
+    "commonMistake": "Dùng 'high level test design' -> Dùng 'hierarchical test abstraction' cho kiến trúc framework."
+  },
+  {
+    "id": "auto-1798789561914-4",
+    "category": "root-cause analysis",
+    "collocation": "systematic trace investigation",
+    "ipa": "/ˌsɪstəˈmætɪk treɪs ɪnˌvestɪˈɡeɪʃn/",
+    "meaning": "Điều tra dấu vết lỗi một cách hệ thống",
+    "example": "When dealing with flaky tests, I perform a systematic trace investigation by analyzing server logs and network traffic simultaneously.",
+    "commonMistake": "Dùng 'look at log' -> Dùng 'systematic trace investigation' khi trả lời phỏng vấn về debug lỗi."
+  },
+  {
+    "id": "auto-1798789561914-5",
+    "category": "behavioral/stakeholder communication",
+    "collocation": "cross-functional defect triage",
+    "ipa": "/ˌkrɒs ˈfʌŋkʃənl ˈdiːfekt ˈtraɪɑːʒ/",
+    "meaning": "Phân loại và xử lý lỗi liên phòng ban",
+    "example": "I actively participate in cross-functional defect triage meetings with developers and product owners to prioritize test failures based on business impact.",
+    "commonMistake": "Dùng 'bug meeting' -> Dùng 'cross-functional defect triage' để chỉ quy trình đánh giá lỗi chuyên nghiệp."
+  },
+  {
     "id": "auto-1798702375912-1",
     "category": "API testing",
     "collocation": "json payload serialization",
