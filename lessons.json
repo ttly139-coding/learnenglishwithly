@@ -1,5 +1,50 @@
 [
   {
+    "id": "auto-1798874507265-1",
+    "category": "API Testing",
+    "collocation": "deterministic response simulation",
+    "ipa": "/dɪˌtɜːr.mɪˈnɪs.tɪk rɪˈspɑːns ˌsɪm.juˈleɪ.ʃən/",
+    "meaning": "Mô phỏng phản hồi có tính tất định, luôn trả về kết quả cố định khi test",
+    "example": "To prevent external API dependencies from breaking our test suite, I implemented deterministic response simulation using WireMock to return consistent mock data.",
+    "commonMistake": "Dùng 'fixed response testing' -> Thay bằng 'deterministic response simulation' để chuyên nghiệp hơn trong phỏng vấn."
+  },
+  {
+    "id": "auto-1798874507265-2",
+    "category": "CI/CD & Pipeline Stability",
+    "collocation": "concurrent execution throttling",
+    "ipa": "/kənˈkɜːr.ənt ˌek.səˈkjuː.ʃən ˈθrɑː.təl.ɪŋ/",
+    "meaning": "Giới hạn luồng chạy song song để tránh quá tải tài nguyên hệ thống CI/CD",
+    "example": "We applied concurrent execution throttling in Jenkins to restrict the number of parallel browser nodes, which successfully resolved our out-of-memory CI issues.",
+    "commonMistake": "Nói 'limit parallel running' -> Dùng 'concurrent execution throttling' để thể hiện kỹ năng DevOps nâng cao."
+  },
+  {
+    "id": "auto-1798874507265-3",
+    "category": "Test Architecture & Maintainability",
+    "collocation": "parameterized fixture injection",
+    "ipa": "/pəˈræm.ɪ.tə.raɪzd ˈfɪks.tʃər ɪnˈdʒek.ʃən/",
+    "meaning": "Tiêm dữ liệu cấu hình mẫu vào test case một cách linh hoạt qua tham số",
+    "example": "By leveraging parameterized fixture injection in Pytest, we significantly reduced code duplication across different user role test scenarios.",
+    "commonMistake": "Dùng 'pass data into test function' -> Dùng 'parameterized fixture injection' đúng thuật ngữ thiết kế framework."
+  },
+  {
+    "id": "auto-1798874507265-4",
+    "category": "Root-Cause Analysis",
+    "collocation": "anomaly pattern recognition",
+    "ipa": "/əˈnɑː.mə.li ˈpæt.ərn ˌrek.əɡˈnɪʃ.ən/",
+    "meaning": "Nhận diện mẫu bất thường để phân tích nguyên nhân gốc rễ lỗi",
+    "example": "We integrated a log monitoring tool that uses anomaly pattern recognition to quickly distinguish between environment timeouts and actual script failures.",
+    "commonMistake": "Nói 'find error patterns' -> Dùng 'anomaly pattern recognition' thể hiện tư duy phân tích sâu."
+  },
+  {
+    "id": "auto-1798874507265-5",
+    "category": "Behavioral & Stakeholder Communication",
+    "collocation": "quantitative quality metric reporting",
+    "ipa": "/ˈkwɑːn.tə.tə.tɪv ˈkwɑː.lə.ti ˈmet.rɪk rɪˈpɔːr.tɪŋ/",
+    "meaning": "Báo cáo các chỉ số chất lượng định lượng cho các bên liên quan",
+    "example": "During sprint reviews, I focus on quantitative quality metric reporting, such as test execution pass rates and defect leakage trends, to help management make informed release decisions.",
+    "commonMistake": "Nói 'show test results with numbers' -> Dùng 'quantitative quality metric reporting' để nâng tầm kỹ năng giao tiếp với quản lý."
+  },
+  {
     "id": "auto-1798789561914-1",
     "category": "API testing",
     "collocation": "comprehensive payload validation",
